@@ -43,6 +43,14 @@ namespace Namoos
             h.way = Ui.Box("Way", c, Mid, Vector2.zero, new Vector2(120, 120)); Ui.Pic(h.way, Ui.Arrow, new Color(1, .80f, .22f, .95f), false);
             Ui.Btn(c, new Vector2(0, 1), new Vector2(m.x, -m.w), new Vector2(200, 92), "إيقاف", 46, Dark, Color.white, pause); return h;
         }
+        RectTransform map, meDot; readonly System.Collections.Generic.List<RectTransform> birds = new System.Collections.Generic.List<RectTransform>(); const float Zoom = .27f;
+        /// Map of the whole course in the corner: the rings, the rivals and the player.
+        public void Map(World w, int others, Color other)
+        {
+            Vector4 m = Ui.Safe + new Vector4(50, 40, 50, 30); RectTransform land; map = Ui.MapDisc(transform, Vector2.one, new Vector2(-m.z, -m.w), 270, w.Land, Zoom, out land); foreach (Gate g in w.Gates) if (g.go.activeSelf) Ui.Pic(Ui.Box("Gate", map, Mid, new Vector2(g.p.x, g.p.z) * Zoom, new Vector2(11, 11)), Ui.Disc, new Color(1, .82f, .28f), false); for (int i = 0; i < others; i++) { RectTransform r = Ui.Box("Other", map, Mid, Vector2.zero, new Vector2(19, 19)); Ui.Pic(r, Ui.Disc, other, false); birds.Add(r); } meDot = Ui.Box("Me", map, Mid, Vector2.zero, new Vector2(40, 40)); Ui.Pic(meDot, Ui.Arrow, Ui.Night, false);
+        }
+        public void OnMap(int i, Vector3 p) { birds[i].anchoredPosition = new Vector2(p.x, p.z) * Zoom; }
+        public void MeOnMap(Vector3 p, float yaw) { meDot.anchoredPosition = new Vector2(p.x, p.z) * Zoom; meDot.localRotation = Quaternion.Euler(0, 0, -yaw); }
         Text Chip(Vector2 a, Vector2 pos, float w) { Image i = Ui.Panel("Chip", transform, a, pos, new Vector2(w, 92), Dark); i.raycastTarget = false; return Ui.Label(i.transform, Mid, Vector2.zero, new Vector2(w, 86), 50, "", Color.white); }
         Hold Round(string n, string t, Vector2 pos, float size, Color off, Color on) { RectTransform r = Ui.Box(n, transform, new Vector2(1, 0), pos, new Vector2(size, size)); Image f = Ui.Pic(r, Ui.Disc, off, true); f.raycastPadding = new Vector4(-14, -30, -14, -14); Hold k = r.gameObject.AddComponent<Hold>(); k.face = f; k.off = off; k.on = on; Ui.Label(r, Mid, Vector2.zero, new Vector2(size, 100), size > 250 ? 66 : 50, t, Color.white, TextAnchor.MiddleCenter, true); return k; }
         public void Left(string t) { if (t != lastL) { lastL = t; left.text = Ar.Fix(t); } }

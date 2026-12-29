@@ -34,6 +34,34 @@ namespace Namoos.EditorTools
         [MenuItem("Namoos/6 - Xcode project for iPhone")]
         public static void Xcode() { if (!File.Exists(Scene)) Prepare(); Directory.CreateDirectory("Builds"); var r = BuildPipeline.BuildPlayer(new[] { Scene }, "Builds/Namoos-iOS", BuildTarget.iOS, BuildOptions.None); Debug.Log("Namoos: Xcode project " + r.summary.result + ", errors " + r.summary.totalErrors); }
 
+        // Real heights of the hunting grounds from the open Terrain Tiles on AWS (Mapzen, sources: SRTM, GMTED and others). About 6 km of real land for each map. Needs the internet once.
+        [MenuItem("Namoos/7 - Import real ground heights")]
+        public static void RealGround()
+        {
+            const int n = 181, zoom = 12; Directory.CreateDirectory("Assets/Resources/Ground"); int done = 0;
+            foreach (Course c in Data.Grounds)
+            {
+                if (!c.hunt) continue; try
+                {
+                    double size = 1 << zoom, la = c.lat * System.Math.PI / 180, u = (c.lon + 180) / 360 * size, v = (1 - System.Math.Log(System.Math.Tan(la) + 1 / System.Math.Cos(la)) / System.Math.PI) / 2 * size; float[] h = new float[n * n]; float low = 1e9f; var tiles = new System.Collections.Generic.Dictionary<string, Texture2D>();
+                    for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+                    {
+                        double x = u * 256 + (i - n / 2), y = v * 256 - (j - n / 2); int tx = (int)(x / 256), ty = (int)(y / 256); string k = tx + "/" + ty; Texture2D t; if (!tiles.TryGetValue(k, out t)) { using (var web = new System.Net.WebClient()) { byte[] png = web.DownloadData("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/" + zoom + "/" + k + ".png"); t = new Texture2D(2, 2, TextureFormat.RGBA32, false, true); t.LoadImage(png); tiles[k] = t; } }
+                        Color32 p = t.GetPixel((int)(x - tx * 256.0), 255 - (int)(y - ty * 256.0)); float m = p.r * 256f + p.g + p.b / 256f - 32768; h[j * n + i] = m; low = Mathf.Min(low, m);
+                    }
+                    float top = 0; foreach (float m in h) top = Mathf.Max(top, m - low); float scale = Mathf.Min(.5f, 70 / Mathf.Max(1, top)); byte[] raw = new byte[n * n * 2]; for (int i = 0; i < h.Length; i++) { int q = Mathf.Clamp(Mathf.RoundToInt((h[i] - low) * scale * 10), 0, 65535); raw[i * 2] = (byte)(q & 255); raw[i * 2 + 1] = (byte)(q >> 8); } File.WriteAllBytes("Assets/Resources/Ground/" + c.id + ".bytes", raw); foreach (Texture2D t in tiles.Values) Object.DestroyImmediate(t); done++; Debug.Log("Namoos: " + c.id + " real relief " + Mathf.RoundToInt(top) + " m");
+                }
+                catch (System.Exception e) { Debug.LogWarning("Namoos: no real heights for " + c.id + " (" + e.Message + "). The game keeps its own ground."); }
+            }
+            AssetDatabase.Refresh(); Debug.Log("Namoos: real ground for " + done + " places.");
+        }
+
+#if UNITY_IOS
+        // The shop code needs StoreKit.
+        [UnityEditor.Callbacks.PostProcessBuild(100)]
+        public static void AddStoreKit(BuildTarget t, string path) { if (t != BuildTarget.iOS) return; string p = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path); var x = new UnityEditor.iOS.Xcode.PBXProject(); x.ReadFromFile(p); x.AddFrameworkToProject(x.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false); x.WriteToFile(p); }
+#endif
+
         static Material Make(string name, Shader s)
         {
             Directory.CreateDirectory(MatDir); string p = MatDir + name + ".mat"; Material m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m == null) { m = new Material(s); AssetDatabase.CreateAsset(m, p); } m.shader = s; EditorUtility.SetDirty(m); return m;
@@ -43,7 +71,7 @@ namespace Namoos.EditorTools
             // if our own shader ever fails in a new Unity version, the game still shows its colours with a ready Unity shader
             Shader t = Shader.Find("Namoos/Toon"); if (t == null || ShaderUtil.ShaderHasError(t)) { Debug.LogWarning("Namoos: the cartoon shader did not compile here, using Unity's simple one."); t = Shader.Find("Universal Render Pipeline/Particles/Simple Lit"); } Material toon = Make("Toon", t); toon.enableInstancing = true;
             Material m = Make("Glow", Shader.Find("Universal Render Pipeline/Particles/Unlit")); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_Cull", 0); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent; m.SetColor("_BaseColor", Color.white);
-            Sky("day", 0x3E9BDC, 0x9AD2EE, 0xF6E7C8, 0xFFE9B0, 0); Sky("sunset", 0x4A5FA8, 0xE08F8A, 0xFFC27E, 0xFFB054, 0); Sky("night", 0x0B1236, 0x27336E, 0x4A5A9A, 0x8FB2FF, 1);
+            Sky("day", 0x3E9BDC, 0x9AD2EE, 0xF6E7C8, 0xFFE9B0, 0); Sky("sunset", 0x4A5FA8, 0xE08F8A, 0xFFC27E, 0xFFB054, 0); Sky("night", 0x0B1236, 0x27336E, 0x4A5A9A, 0x8FB2FF, 1); Sky("winter", 0x6F9CCB, 0xB9D2E6, 0xE4EAF0, 0xFFF4DE, 0); Sky("haze", 0x9DB3B4, 0xD6C9A4, 0xE6D0A2, 0xFFE2A0, 0);
         }
         static void Sky(string n, int top, int mid, int low, int glow, float stars) { Material m = Make("Sky_" + n, Shader.Find("Namoos/Sky")); m.SetColor("_Top", Data.Hex(top)); m.SetColor("_Mid", Data.Hex(mid)); m.SetColor("_Low", Data.Hex(low)); m.SetColor("_Glow", Data.Hex(glow)); m.SetFloat("_Stars", stars); }
 
@@ -71,7 +99,7 @@ namespace Namoos.EditorTools
         }
         static void Player()
         {
-            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.1.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; NoStatistics(); KeepPost();
+            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.2.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; NoStatistics(); KeepPost();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.ghaithaljonidi.namoos"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.ghaithaljonidi.namoos"); PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.All;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = false; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = true; PlayerSettings.allowedAutorotateToLandscapeRight = true;
             SerializedObject so = new SerializedObject(GraphicsSettings.GetGraphicsSettings()); Set(so, "m_FogStripping", 1); foreach (string k in new[] { "m_FogKeepLinear", "m_FogKeepExp", "m_FogKeepExp2" }) SetB(so, k, true); so.ApplyModifiedPropertiesWithoutUndo();

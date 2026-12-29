@@ -11,6 +11,13 @@ namespace Namoos
         public const float Half = 720, Ceiling = 135, Cell = 8, RingR = 8.5f; const int N = 181;
         public readonly Course C; public readonly List<Gate> Gates = new List<Gate>(); public readonly List<Vector3> Air3 = new List<Vector3>(); public readonly Vector3[] Path = new Vector3[240]; public float Length;
         readonly float[,] h = new float[N, N]; readonly System.Random rnd; readonly List<Transform> spin = new List<Transform>(); public float Water = -99;
+        /// Things that stop feet and wheels: a box when r is 0, otherwise a circle.
+        public struct Solid { public float x, z, hx, hz, r; } public readonly List<Solid> Solids = new List<Solid>(); public void Round(float x, float z, float r) { Solids.Add(new Solid { x = x, z = z, r = r }); } public void Block(float x, float z, float hx, float hz) { Solids.Add(new Solid { x = x, z = z, hx = hx, hz = hz }); }
+        /// Moves a body of radius b out of everything solid. True when it touched something.
+        public bool Push(ref float x, ref float z, float b)
+        {
+            bool hit = false; foreach (Solid s in Solids) { float dx = x - s.x, dz = z - s.z; if (s.r > 0) { float q = s.r + b, d = dx * dx + dz * dz; if (d >= q * q || d < 1e-6f) continue; d = Mathf.Sqrt(d); x = s.x + dx / d * q; z = s.z + dz / d * q; hit = true; } else { float ox = s.hx + b - Mathf.Abs(dx), oz = s.hz + b - Mathf.Abs(dz); if (ox <= 0 || oz <= 0) continue; if (ox < oz) x = s.x + (dx < 0 ? -1 : 1) * (s.hx + b); else z = s.z + (dz < 0 ? -1 : 1) * (s.hz + b); hit = true; } } return hit;
+        }
         public static void Reset() { ringOn = ringNext = ringOff = null; }
 
         public World(Course c) { C = c; rnd = new System.Random(c.seed); if (c.sea > 0) Water = 0; MakePath(); MakeGround(); MakeGates(); MakeAir(); }
@@ -31,14 +38,17 @@ namespace Namoos
 
         void MakeGround()
         {
+            // real heights, when they were imported: metres above the lowest point, pressed to the size of our map
+            TextAsset real = C.hunt ? Resources.Load<TextAsset>("Ground/" + C.id) : null; byte[] raw = real == null || real.bytes.Length != N * N * 2 ? null : real.bytes;
             for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
             {
                 float x = i * Cell - Half, z = j * Cell - Half, r = Mathf.Sqrt(x * x + z * z); int s = C.seed; float wx = x + Noise(x / 90, z / 90, s) * 70, wz = z + Noise(x / 80, z / 80, s + 1) * 60;
                 // long dunes: sharp crests that wander
-                float a = 1 - Mathf.Abs(2 * Noise(wx / 210, wz / 95, s + 2) - 1), b = 1 - Mathf.Abs(2 * Noise(wx / 70, wz / 48, s + 3) - 1); float y = C.dunes * (a * a * .85f + b * b * .22f + Noise(x / 160, z / 160, s + 4) * .35f);
+                float a = 1 - Mathf.Abs(2 * Noise(wx / (210 * C.wide), wz / (95 * C.wide), s + 2) - 1), b = 1 - Mathf.Abs(2 * Noise(wx / (70 * C.wide), wz / (48 * C.wide), s + 3) - 1); float y = C.dunes * (a * a * .85f + b * b * .22f + Noise(x / 160, z / 160, s + 4) * .35f);
+                if (raw != null) y = y * .30f + (raw[(j * N + i) * 2] + raw[(j * N + i) * 2 + 1] * 256) * .1f;
                 if (C.mesa > 0) { float m = Smooth(.50f, .60f, Noise(wx / 130, wz / 130, s + 5)), m2 = Smooth(.60f, .68f, Noise(wx / 130, wz / 130, s + 5)); float clear = Smooth(16, 40, PathDistance(x, z)); y += C.mesa * (m * .55f + m2 * .45f) * clear; }
-                y *= Smooth(26, 88, r); float edge = 1 - Smooth(Half * .84f, Half * .99f, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)));
-                if (C.sea > 0) { float shore = Smooth(-60, 120, x + 90 + (Noise(x / 120, z / 120, s + 7) - .5f) * 240); y = Mathf.Lerp(-7, y + 1.5f, shore * edge); } else y *= edge; h[i, j] = y;
+                y *= C.village ? Smooth(92, 190, r) : Smooth(26, 88, r); float edge = 1 - Smooth(Half * .84f, Half * .99f, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)));
+                if (C.sea > 0) { float shore = Smooth(-60, 120, x + 90 + (Noise(x / 120, z / 120, s + 7) - .5f) * 240); y = Mathf.Lerp(-7, y + 1.5f, shore * edge); } else y *= edge; if (C.peaks > 0) { float far = Smooth(470, 640, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) + (Noise(x / 150, z / 150, s + 9) - .5f) * 90) * Smooth(Half, Half * .93f, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z))), m = 1 - Mathf.Abs(2 * Noise(x / 105, z / 105, s + 10) - 1); y += C.peaks * far * (28 + 105 * m * m) * Smooth(18, 85, PathDistance(x, z)); } h[i, j] = y;
             }
         }
         /// Height of the sand, the same surface that is drawn.
@@ -59,7 +69,7 @@ namespace Namoos
         public Vector3 Start(int lane) { Vector3 a = Path[0], d = Gates[0].p - a; d.y = 0; d = d.normalized; Vector3 side = new Vector3(d.z, 0, -d.x); Vector3 p = a + side * ((lane - 1.5f) * 6); p.y = Mathf.Max(Gates[0].p.y, Ground(p.x, p.z) + 10); return p; }
         public float StartYaw { get { Vector3 d = Gates[0].p - Path[0]; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; } }
 
-        void MakeAir() { int n = C.id == "rawda" ? 7 : 5; for (int i = 0; i < n; i++) { Gate g = Gates[(i * C.rings / n + 1) % C.rings]; Vector3 side = new Vector3(g.n.z, 0, -g.n.x); Vector3 p = g.p + g.n * R(24, 44) + side * R(-10, 10); p.y = Ground(p.x, p.z); Air3.Add(p); } }
+        void MakeAir() { if (C.rings == 0) return; int n = C.id == "rawda" ? 7 : 5; for (int i = 0; i < n; i++) { Gate g = Gates[(i * C.rings / n + 1) % C.rings]; Vector3 side = new Vector3(g.n.z, 0, -g.n.x); Vector3 p = g.p + g.n * R(24, 44) + side * R(-10, 10); p.y = Ground(p.x, p.z); Air3.Add(p); } }
         /// Speed of rising warm air at a point.
         public float Air(Vector3 p) { foreach (Vector3 a in Air3) { float x = p.x - a.x, z = p.z - a.z, d = x * x + z * z; if (d < 196 && p.y < a.y + 75) return 9.5f * (1 - d / 196 * .5f); } return 0; }
 
@@ -73,11 +83,25 @@ namespace Namoos
         Color Paint(float x, float z)
         {
             float y = Sand(x, z), up = Normal(x, z).y, n = Noise(x / 34, z / 34, 91); Color k = Kit.Mix(C.sandLow, C.sandHigh, Mathf.Clamp01(y / Mathf.Max(8, C.dunes) * .85f + n * .28f));
+            if (C.grit > 0) { float g = Smooth(.40f, .72f, Noise(x / 21, z / 21, C.seed + 41) * .6f + Noise(x / 9, z / 9, C.seed + 42) * .4f); k = Kit.Mix(k, Kit.Mix(C.rock, C.sandLow, .35f), g * C.grit * .62f); }
+            if (C.peaks > 0) k = Kit.Mix(k, Kit.Mix(C.rock, C.sandHigh, n * .35f), Smooth(.90f, .72f, up));
             if (C.mesa > 0) { float rock = Smooth(.93f, .80f, up); Color layer = ((int)(y / 5.5f)) % 2 == 0 ? C.rock : Kit.Mix(C.rock, C.sandHigh, .38f); k = Kit.Mix(k, layer, rock); if (y > C.mesa * .5f && up > .93f) k = Kit.Mix(k, C.rock, .35f); }
             if (C.green > 0) { float g = Smooth(.52f, .66f, Noise(x / 95, z / 95, C.seed + 31)); g = Mathf.Max(g, Smooth(75, 30, Mathf.Sqrt(x * x + z * z))); k = Kit.Mix(k, Kit.Mix(Data.Hex(0x7FA548), Data.Hex(0xA9C060), n), g * .85f); }
+            if (C.snow > 0) k = Kit.Mix(k, Data.Hex(0xF2F5FA), Smooth(.50f, .60f, Noise(x / 46, z / 46, C.seed + 51) + Mathf.Max(0, y - 30) * .01f) * Smooth(.80f, .94f, up) * .92f);
+            if (C.hunt) k = Kit.Mix(k, Kit.Mix(C.sandLow, C.rock, .3f), Smooth(10, 4, PathDistance(x, z)) * .45f);
+            if (C.village) { float road = Mathf.Max(Smooth(13, 4, PathDistance(x, z)), Mathf.Max(Smooth(11, 6, Mathf.Abs(x)) * Smooth(150, 90, Mathf.Abs(z)), Smooth(80, 40, Mathf.Sqrt(x * x + z * z)) * .45f)); k = Kit.Mix(k, Data.Hex(0xB9774A), road * .6f); }
             if (C.sea > 0) k = Kit.Mix(Data.Hex(0x9C8464), k, Smooth(-.5f, 2.2f, y)); return k;
         }
 
+        /// The ground seen from above, for the maps. North (z) is up.
+        Sprite land; public Sprite Land
+        {
+            get
+            {
+                if (land != null) return land; const int n = 180; Color[] c = new Color[n * n]; for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = (i + .5f) / n * 2 * Half - Half, z = (j + .5f) / n * 2 * Half - Half; Vector3 q = Normal(x, z); float light = Mathf.Clamp(.92f + (q.x * -.75f + q.z * .75f) * 1.1f, .5f, 1.28f); Color k = Sand(x, z) < Water ? Data.Hex(0x1F6E86) : Paint(x, z); if (PathDistance(x, z) < 5) k = Kit.Mix(k, Data.Hex(0x6B4226), .45f); c[j * n + i] = new Color(Mathf.Clamp01(k.r * light), Mathf.Clamp01(k.g * light), Mathf.Clamp01(k.b * light)); }
+                Texture2D t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; t.SetPixels(c); t.Apply(); land = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f)); land.name = "land"; return land;
+            }
+        }
         public void Draw(Transform root)
         {
             const int P = 6; int size = (N - 1) / P; for (int b = 0; b < P; b++) for (int a = 0; a < P; a++) { int x0 = a * size, z0 = b * size; new Piece(this, x0, z0, size).Make(root); }
@@ -86,7 +110,7 @@ namespace Namoos
             if (ringOn == null) { ringOn = RingMesh(Data.Hex(0xFFC928), Data.Hex(0xFFF1B8), .62f); ringNext = RingMesh(Data.Hex(0xF4F0E6), Data.Hex(0xD9583A), .38f); ringOff = RingMesh(Data.Hex(0xB9AFA0), Data.Hex(0xB9AFA0), .2f); }
             foreach (Gate g in Gates) { g.go = Kit.Put(ringNext, "Gate", root, null, false); g.go.transform.localPosition = g.p; g.go.transform.localRotation = Quaternion.Euler(0, g.yaw, 0); g.mesh = g.go.GetComponent<MeshFilter>(); }
             Mesh air = AirMesh(); foreach (Vector3 a in Air3) { GameObject o = Kit.Put(air, "Air", root, Kit.Glow, false); o.transform.localPosition = a; spin.Add(o.transform); }
-            Props.Scatter(this, root, rnd); Gate end = Gates[Gates.Count - 1]; Props.Finish(this, end, root);
+            Props.Scatter(this, root, rnd); if (Gates.Count > 0) Props.Finish(this, Gates[Gates.Count - 1], root);
         }
         class Piece
         {

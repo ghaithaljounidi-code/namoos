@@ -6,8 +6,8 @@ namespace Namoos
     /// All sounds are calculated here; the game has no sound files.
     public static class Sfx
     {
-        const int Rate = 22050; static AudioClip wind, ding, flap, cry, win, miss, tap; static AudioSource one, air;
-        public static void Reset() { wind = ding = flap = cry = win = miss = tap = null; one = air = null; }
+        const int Rate = 22050; static AudioClip wind, ding, flap, cry, win, miss, tap; static AudioClip engine; static AudioSource one, air, motor;
+        public static void Reset() { wind = ding = flap = cry = win = miss = tap = null; engine = null; one = air = motor = null; }
         static AudioClip Clip(string n, float sec, Func<float, float> f) { int k = (int)(sec * Rate); float[] d = new float[k]; for (int i = 0; i < k; i++) d[i] = Mathf.Clamp(f(i / (float)Rate), -1, 1); AudioClip c = AudioClip.Create(n, k, 1, Rate, false); c.SetData(d, 0); return c; }
         static float Tone(float f, float t) { return Mathf.Sin(2 * Mathf.PI * f * t); }
         public static void Begin(GameObject host, bool flying)
@@ -22,6 +22,12 @@ namespace Namoos
                 float[] tune = { 523, 659, 784, 1046, 784, 1046 }; win = Clip("win", 1.5f, t => { int i = Mathf.Min(5, (int)(t / .15f)); float q = t - i * .15f; return (Tone(tune[i], t) * .5f + Tone(tune[i] * 2, t) * .2f) * Mathf.Exp(-q * (i == 5 ? 3 : 7)) * .7f; }); miss = Clip("miss", .35f, t => Tone(240 - t * 260, t) * Mathf.Exp(-t * 7) * .5f); tap = Clip("tap", .07f, t => Tone(720, t) * Mathf.Exp(-t * 60) * .4f);
             }
             air.clip = wind; air.Play();
+        }
+        /// Engine note. power 0 is silence.
+        public static void Engine(GameObject host, float rev, float power)
+        {
+            if (engine == null) { float low = 0; engine = Clip("engine", 1, t => { float s = 0; for (int i = 1; i < 9; i++) s += Tone(48 * i, t) / i * (i % 2 == 0 ? 1 : .6f); low += (s * (.75f + .25f * Tone(24, t)) - low) * .35f; return low * .34f; }); }
+            if (motor == null) { motor = host.AddComponent<AudioSource>(); motor.loop = true; motor.clip = engine; motor.volume = 0; motor.Play(); } motor.volume = power; motor.pitch = Mathf.Lerp(.7f, 2.5f, rev);
         }
         static void Play(AudioClip c, float v) { if (one != null && c != null) one.PlayOneShot(c, v); }
         public static void Wind(float v) { if (air != null) { air.volume = Mathf.Lerp(.12f, .85f, Mathf.InverseLerp(10, 55, v)); air.pitch = Mathf.Lerp(.75f, 1.7f, Mathf.InverseLerp(10, 55, v)); } }

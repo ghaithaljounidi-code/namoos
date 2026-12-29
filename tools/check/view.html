@@ -6,19 +6,21 @@ import * as T from 'three'; const d=await (await fetch('/scene.json')).json(),[W
 const r=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; const s=new T.Scene(), g=new T.Group(); g.scale.z=-1; s.add(g);
 const v=a=>new T.Vector3(a[0],a[1],-a[2]), lin=a=>new T.Color().setRGB(a[0],a[1],a[2],T.SRGBColorSpace), cam=new T.PerspectiveCamera(d.cam.fov,W/H,.15,2600); cam.position.copy(v(d.cam.p)); cam.up.copy(v(d.cam.u)); cam.lookAt(cam.position.clone().add(v(d.cam.f)));
 const sun=new T.DirectionalLight(0xffffff,1), L=v(d.sun.d).normalize(); sun.castShadow=true; const mid=cam.position.clone().add(v(d.cam.f).multiplyScalar(40)); sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(L,-200); s.add(sun,sun.target); Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:420}); sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0006; sun.shadow.normalBias=.05;
-const sc=lin(d.sun.c).multiplyScalar(d.sun.i), sky={day:[0x3E9BDC,0x9AD2EE,0xF6E7C8,0xFFE9B0],sunset:[0x4A5FA8,0xE08F8A,0xFFC27E,0xFFB054],night:[0x0B1236,0x27336E,0x4A5A9A,0x8FB2FF]}[d.mood].map(x=>new T.Color(x));
+const sc=lin(d.sun.c).multiplyScalar(d.sun.i), sky={day:[0x3E9BDC,0x9AD2EE,0xF6E7C8,0xFFE9B0],sunset:[0x4A5FA8,0xE08F8A,0xFFC27E,0xFFB054],winter:[0x6F9CCB,0xB9D2E6,0xE4EAF0,0xFFF4DE],haze:[0x9DB3B4,0xD6C9A4,0xE6D0A2,0xFFE2A0],night:[0x0B1236,0x27336E,0x4A5A9A,0x8FB2FF]}[d.mood].map(x=>new T.Color(x));
 const toon=new T.ShaderMaterial({lights:true,vertexColors:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.lights,{sc:{value:sc},sd:{value:L.clone().negate()},fc:{value:lin(d.fog)},a0:{value:lin(d.amb[0])},a1:{value:lin(d.amb[1])}}]),
 vertexShader:`#include <common>
 #include <shadowmap_pars_vertex>
 varying vec3 vN,vW,vC;varying float vD;void main(){vC=color.rgb;vN=normalize(mat3(modelMatrix)*normal);vec3 objectNormal=normal;vec3 transformedNormal=normalMatrix*normal;vec4 worldPosition=modelMatrix*vec4(position,1.);vW=worldPosition.xyz;vec4 m=viewMatrix*worldPosition;vD=-m.z;gl_Position=projectionMatrix*m;
 #include <shadowmap_vertex>
 }`,
-fragmentShader:`#include <common>
+fragmentShader:`#define F0 ${d.mood=='haze'?'70.':'170.'}
+#define F1 ${d.mood=='haze'?'780.':'1150.'}
+#include <common>
 #include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
-varying vec3 vN,vW,vC;varying float vD;uniform vec3 sc,sd,fc,a0,a1;void main(){vec3 n=normalize(vN);float d=dot(n,sd)*.5+.5,b=smoothstep(.42,.5,d)*.72+smoothstep(.72,.8,d)*.28;b*=mix(.12,1.,getShadowMask());vec3 l=vC*mix(vec3(.23,.21,.42),sc,b)+vC*mix(a1,a0,n.y*.5+.5)*.38;vec3 v=normalize(cameraPosition-vW);float r=smoothstep(.62,.86,1.-clamp(dot(v,n),0.,1.));l+=r*.22*sc*(vC*.7+.3)*(.35+b*.65);gl_FragColor=vec4(mix(l*1.1,fc,clamp((vD-170.)/980.,0.,1.)),1.);
+varying vec3 vN,vW,vC;varying float vD;uniform vec3 sc,sd,fc,a0,a1;void main(){vec3 n=normalize(vN);float d=dot(n,sd)*.5+.5,b=smoothstep(.42,.5,d)*.72+smoothstep(.72,.8,d)*.28;b*=mix(.12,1.,getShadowMask());vec3 l=vC*mix(vec3(.23,.21,.42),sc,b)+vC*mix(a1,a0,n.y*.5+.5)*.38;vec3 v=normalize(cameraPosition-vW);float r=smoothstep(.62,.86,1.-clamp(dot(v,n),0.,1.));l+=r*.22*sc*(vC*.7+.3)*(.35+b*.65);gl_FragColor=vec4(mix(l*1.1,fc,clamp((vD-F0)/(F1-F0),0.,1.)),1.);
 #include <colorspace_fragment>
 }`});
 const glow=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,vertexColors:true,vertexShader:'varying vec4 c;void main(){c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 c;void main(){gl_FragColor=c;\n#include <colorspace_fragment>\n}'});
@@ -27,9 +29,9 @@ const M=d.meshes.map(m=>{const b=new T.BufferGeometry();b.setAttribute('position
 for(const o of d.objs){const x=o.x,m=new T.Mesh(M[o.m],o.g?glow:toon);m.matrixAutoUpdate=false;m.matrix.set(x[0],x[3],x[6],x[9],x[1],x[4],x[7],x[10],x[2],x[5],x[8],x[11],0,0,0,1);m.frustumCulled=false;m.castShadow=!!o.s&&!o.g;m.receiveShadow=true;g.add(m);}
 const dome=new T.Mesh(new T.SphereGeometry(2000,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:sky[0]},b:{value:sky[1]},c:{value:sky[2]},g:{value:sky[3]},s:{value:L.clone().negate()}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform vec3 a,b,c,g,s;void main(){vec3 q=normalize(d);float y=clamp(q.y,0.,1.);vec3 k=mix(c,b,smoothstep(0.,.24,y));k=mix(k,a,smoothstep(.14,.75,y));float z=clamp(dot(q,s),0.,1.);k+=g*(pow(z,7.)*.32+pow(z,60.)*.5);gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}'}));dome.position.copy(cam.position);dome.renderOrder=-1;s.add(dome);
 r.render(s,cam);
-await document.fonts.load('40px N'); const u=document.getElementById('u');u.width=W;u.height=H;const x=u.getContext('2d'),k=H/1080;x.scale(k,k);x.direction='ltr';const rgb=c=>`rgba(${c.slice(0,3).map(v=>v*255|0)},${c[3]})`;
-for(const e of d.ui){if(e.k=='unclip'){x.restore();continue}let[a,b,w,h]=e.r;b=1080-b-h;if(e.k=='clip'){x.save();x.beginPath();x.rect(a,b,w,h);x.clip();continue}x.save();x.translate(a+w/2,b+h/2);x.rotate(-(e.a||0)*Math.PI/180);x.fillStyle=x.strokeStyle=rgb(e.c);x.beginPath();
- if(e.k=='box')x.fillRect(-w/2,-h/2,w,h);if(e.k=='round'){x.roundRect(-w/2,-h/2,w,h,Math.min(22,h/2,w/2));x.fill()}if(e.k=='disc'){x.ellipse(0,0,w/2,h/2,0,0,7);x.fill()}if(e.k=='ring'){x.lineWidth=w*.055;x.arc(0,0,w*.46,-Math.PI/2,-Math.PI/2+Math.PI*2*e.f);x.stroke()}if(e.k=='arrow'){x.moveTo(0,-h*.4);x.lineTo(w*.36,h*.34);x.lineTo(0,h*.14);x.lineTo(-w*.36,h*.34);x.fill()}
+await document.fonts.load('40px N'); let ld;if(d.land){const n=180;ld=document.createElement('canvas');ld.width=ld.height=n;const q=ld.getContext('2d'),I=q.createImageData(n,n);for(let i=0;i<n*n;i++){const o=((n-1-(i/n|0))*n+i%n)*4;for(let j=0;j<3;j++)I.data[o+j]=parseInt(d.land.substr(i*6+j*2,2),16);I.data[o+3]=255}q.putImageData(I,0,0)}const mp=new Image();mp.src='/map.png';await mp.decode();const u=document.getElementById('u');u.width=W;u.height=H;const x=u.getContext('2d'),k=H/1080;x.scale(k,k);x.direction='ltr';const rgb=c=>`rgba(${c.slice(0,3).map(v=>v*255|0)},${c[3]})`;
+for(const e of d.ui){if(e.k=='unclip'){x.restore();continue}let[a,b,w,h]=e.r;b=1080-b-h;if(e.k=='clipc'){x.save();x.beginPath();x.ellipse(a+w/2,b+h/2,w/2,h/2,0,0,7);x.clip();continue}if(e.k=='clip'){x.save();x.beginPath();x.rect(a,b,w,h);x.clip();continue}x.save();x.translate(a+w/2,b+h/2);x.rotate(-(e.a||0)*Math.PI/180);x.fillStyle=x.strokeStyle=rgb(e.c);x.beginPath();
+ if(e.k=='land'){x.drawImage(ld,-w/2,-h/2,w,h)}if(e.k=='map')x.drawImage(mp,-w/2,-h/2,w,h);if(e.k=='box')x.fillRect(-w/2,-h/2,w,h);if(e.k=='round'){x.roundRect(-w/2,-h/2,w,h,Math.min(22,h/2,w/2));x.fill()}if(e.k=='disc'){x.ellipse(0,0,w/2,h/2,0,0,7);x.fill()}if(e.k=='ring'){x.lineWidth=w*.055;x.arc(0,0,w*.46,-Math.PI/2,-Math.PI/2+Math.PI*2*e.f);x.stroke()}if(e.k=='arrow'){x.moveTo(0,-h*.4);x.lineTo(w*.36,h*.34);x.lineTo(0,h*.14);x.lineTo(-w*.36,h*.34);x.fill()}
  if(e.k=='text'){x.font=e.z+'px N';x.textAlign=['center','left','right'][e.l];x.textBaseline='middle';const q=[...e.t].map(c=>c).join(''),n=q.split('\n'),X=[0,-w/2,w/2][e.l];if(e.sh){x.shadowColor='rgba(0,0,0,.55)';x.shadowOffsetX=2;x.shadowOffsetY=3}n.forEach((t,i)=>x.fillText('\u202D'+t+'\u202C',X,(i-(n.length-1)/2)*e.z*1.25))}x.restore()}
 document.title='done';
 </script>

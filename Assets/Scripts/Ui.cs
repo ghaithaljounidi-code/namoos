@@ -50,6 +50,11 @@ namespace Namoos
             root = Screen("Panel"); root.GetComponent<Canvas>().sortingOrder = 5; RectTransform d = Box("Dim", root, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero); d.anchorMin = Vector2.zero; d.anchorMax = Vector2.one; Pic(d, null, new Color(.08f, .04f, .10f, .55f), true);
             Transform b = Panel("Box", root, new Vector2(.5f, .5f), Vector2.zero, new Vector2(1180, h + 160), Night).transform; Label(b, new Vector2(.5f, 1), new Vector2(0, -34), new Vector2(1100, 120), 92, title, new Color(1, .89f, .63f)); return b;
         }
+        /// Round window for a small map; what is put inside is cut to the circle.
+        public static RectTransform MapDisc(Transform p, Vector2 a, Vector2 pos, float size, Sprite land, float scale, out RectTransform ground)
+        {
+            RectTransform r = Box("Map", p, a, pos, new Vector2(size, size)); Pic(r, Disc, Color.white, true); r.gameObject.AddComponent<Mask>().showMaskGraphic = true; ground = Box("Land", r, new Vector2(.5f, .5f), Vector2.zero, new Vector2(World.Half * 2 * scale, World.Half * 2 * scale)); Pic(ground, land, Color.white, false); RectTransform e = Box("Edge", p, a, pos, new Vector2(size + 14, size + 14)); e.anchoredPosition = pos + new Vector2(a.x < .5f ? -7 : 7, a.y < .5f ? -7 : 7); Pic(e, RingArt, new Color(.17f, .10f, .20f, 1), false); return r;
+        }
         /// Name, value and a bar, from right to left.
         public static void Bar(Transform p, Vector2 a, Vector2 pos, float w, string name, float v, Color c)
         {

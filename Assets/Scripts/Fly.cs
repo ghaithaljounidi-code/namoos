@@ -24,7 +24,7 @@ namespace Namoos
                 W.Light(0);
             }
             else { foreach (Gate t in W.Gates) t.go.SetActive(false); foreach (Transform t in transform) if (t.name == "Flag") t.gameObject.SetActive(false); me.sim.p = new Vector3(0, W.Ground(0, -60) + 16, -60); me.sim.yaw = 20; lure = MakeLure(); GameObject man = Props.Put(Props.Man(1, true), transform, 4, W.Ground(4, -8), -8, 180, 1.3f); man.name = "Falconer"; lureTurn = 200; Lure(0); }
-            shade = Disc(transform); hud = Hud.Make(Pause); camPos = me.sim.p - me.sim.Forward * 8 + Vector3.up * 3; camAim = me.sim.p; Step(0); Show(0); Sfx.Cry();
+            shade = Disc(transform); hud = Hud.Make(Pause); hud.Map(W, mode == Mode.Race ? all.Count - 1 : 1, mode == Mode.Race ? new Color(.86f, .22f, .26f) : new Color(1, .35f, .25f)); camPos = me.sim.p - me.sim.Forward * 8 + Vector3.up * 3; camAim = me.sim.p; Step(0); Show(0); Sfx.Cry();
         }
         Flyer Add(Falcon f, Gear g, BirdSim s, int lane) { Flyer y = new Flyer { sim = s, model = FalconModel.Make(f, g, transform, 1.7f), name = f.name }; s.p = W.Start(lane); s.yaw = W.StartYaw; all.Add(y); return y; }
         Vector3 Wander() { float a = (float)rnd.NextDouble() * 6.28f, r = (float)rnd.NextDouble() * 5.2f; return new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * .8f, 0); }
@@ -73,6 +73,7 @@ namespace Namoos
             Vector3 f = Quaternion.Euler(-m.pitch * .62f, m.yaw, 0) * new Vector3(0, 0, 1); float ease = dt <= 0 ? 1 : 1 - Mathf.Exp(-dt * 7); Vector3 want = m.p - f * (5.3f + m.v * .03f) + Vector3.up * 1.85f; if (over) { orbit += dt * 26; want = m.p + Quaternion.Euler(0, m.yaw + 150 + orbit, 0) * new Vector3(0, 1.4f, 6); }
             camPos = Vector3.Lerp(camPos, want, over ? 1 - Mathf.Exp(-dt * 3) : ease); camPos.y = Mathf.Max(camPos.y, W.Ground(camPos.x, camPos.z) + 1.1f); camAim = Vector3.Lerp(camAim, m.p + (over ? Vector3.zero : f * 9 + Vector3.up * .4f), over ? ease : dt <= 0 ? 1 : 1 - Mathf.Exp(-dt * 11)); cam.transform.position = camPos; cam.transform.rotation = Quaternion.LookRotation(camAim - camPos) * Quaternion.Euler(0, 0, over ? 0 : -m.roll * .22f); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(58, 84, Mathf.InverseLerp(18, 52, m.v)) + snap * 10, dt <= 0 ? 1 : 1 - Mathf.Exp(-dt * 4));
             if (over) return; Vector3 to = Target(me) - m.p; float turn = Mathf.DeltaAngle(m.yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); hud.Show(m.v * 3.6f, m.stamina, m.tired, turn, Mathf.Abs(turn) > 30 && clock > 0);
+            hud.MeOnMap(m.p, m.yaw); if (mode == Mode.Race) for (int i = 1; i < all.Count; i++) hud.OnMap(i - 1, all[i].sim.p); else hud.OnMap(0, lure.localPosition);
             if (mode == Mode.Race) { hud.Left("المركز " + (lastRank + 1) + "/" + all.Count); hud.Right("الحلقة " + Mathf.Min(me.next + 1, W.Gates.Count) + "/" + W.Gates.Count); } else { hud.Left("الصيد " + caught); hud.Right("الوقت " + Mathf.CeilToInt(Mathf.Max(0, left))); }
             if (!Save.B.taught) { tipTime += dt; hud.Tip(tipTime < 7 ? "اسحب بإبهامك اليسار عشان توجّه الصقر" : tipTime < 14 ? "اضغط رفرف للسرعة، والدائرة البيضاء هي لياقته" : tipTime < 22 ? "انزل بزر انقضاض، بتوصل أعلى سرعة" : tipTime < 29 ? "الهواء الصاعد فوق الرمل بيرفعك وبيريّح صقرك" : ""); }
         }
@@ -87,7 +88,7 @@ namespace Namoos
             }
             else { int coins = Save.Lured(caught); if (caught > 2) Sfx.Win(); b = Ui.Dialog("انتهى التلواح", 520, out root); Ui.Label(b, top, new Vector2(0, -190), new Vector2(1000, 100), 82, "الصيد " + caught, Color.white); Ui.Label(b, top, new Vector2(0, -300), new Vector2(1000, 70), 54, "الثقة " + Save.Mine.trust + "/100     أفضل رقم " + Save.B.lureBest, Color.white); Ui.Label(b, top, new Vector2(0, -372), new Vector2(1000, 80), 62, "ربحت " + coins + " عملة", sand); }
             panel = root; string note = Save.Mine.Level > level ? Save.Mine.name + " وصل مستوى " + Save.Mine.Level + "!" : Save.B.open > open ? "انفتحت " + Data.Courses[Save.B.open - 1].name + "!" : egg ? "البيضة جاهزة تفقس!" : mode == Mode.Race && Place > 1 ? "درّب صقرك بالتلواح وارجع أقوى" : ""; Ui.Label(b, top, new Vector2(0, -452), new Vector2(1080, 70), 48, note, new Color(1, .78f, .36f));
-            int i = Mathf.Max(0, System.Array.IndexOf(Data.Courses, C)); Vector2 low = new Vector2(.5f, 0); Ui.Btn(b, low, new Vector2(250, 40), new Vector2(460, 120), "مرة ثانية", 60, Ui.Gold, Ui.Ink, () => App.Go(mode, i)); Ui.Btn(b, low, new Vector2(-250, 40), new Vector2(460, 120), "القائمة", 60, Ui.Faint, Color.white, () => App.Go(Mode.Menu, 0, mode == Mode.Race ? "races" : "home"));
+            int i = Mathf.Max(0, System.Array.IndexOf(Data.Courses, C)); Vector2 low = new Vector2(.5f, 0); Ui.Btn(b, low, new Vector2(250, 40), new Vector2(460, 120), "مرة ثانية", 60, Ui.Gold, Ui.Ink, () => App.Go(mode, i)); Ui.Btn(b, low, new Vector2(-250, 40), new Vector2(460, 120), App.FromVillage ? "رجوع" : "القائمة", 60, Ui.Faint, Color.white, () => { if (App.FromVillage) App.Go(Mode.Roam); else App.Go(Mode.Menu, 0, mode == Mode.Race ? "races" : "home"); });
         }
         public static bool NoSave;
         void Pause()

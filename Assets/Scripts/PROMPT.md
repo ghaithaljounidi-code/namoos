@@ -5,3 +5,5 @@
 - `World.cs` الأرض والمسار والحلقات. `Props.cs` الناس والخيام والنخيل والقلعة. `Kit.cs` بناء المجسمات. `FalconModel.cs` الصقر وحركته.
 - `Look.cs` الشمس والسماء والضباب. `Sfx.cs` الأصوات المحسوبة.
 - صعوبة كل سباق: `rival` في `Data.Courses`. بعد أي تعديل شغّل `tools/check`.
+- `Roam.cs` التجوال والمقناص والخريطة الكاملة. `Village.cs` القرية والمخيمات. `CarSim.cs` قوانين القيادة. `CarModel.cs` و`ManModel.cs` الأشكال. `Pay.cs` و`StoreLink.cs` الشراء.
+- مقناص جديد: سطر في `Data.Grounds`، ونوع المخيم `camp3` في `Village.Camp`.

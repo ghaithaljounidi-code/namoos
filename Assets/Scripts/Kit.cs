@@ -41,6 +41,12 @@ namespace Namoos
             Vector3 mid = O + Q * (new Vector3(0, h / 2, 0) * S); Vector3[] p = new Vector3[8]; for (int i = 0; i < 8; i++) { bool u = (i & 2) != 0; float s = u ? top : 1; p[i] = new Vector3(((i & 1) != 0 ? w : -w) / 2 * s, u ? h : 0, ((i & 4) != 0 ? d : -d) / 2 * s); }
             int[] f = { 0, 1, 3, 2, 4, 5, 7, 6, 0, 1, 5, 4, 2, 3, 7, 6, 0, 2, 6, 4, 1, 3, 7, 5 }; for (int i = 0; i < 24; i += 4) { int a = Add(p[f[i]], k); Add(p[f[i + 1]], k); Add(p[f[i + 2]], k); Add(p[f[i + 3]], k); Out(a, a + 1, a + 2, mid); Out(a, a + 2, a + 3, mid); } return this;
         }
+        /// Side outline (z, y) pulled across x, with flat faces. Each point has its own half width, so roofs can be narrower than doors.
+        public Kit Hull(Color k, params float[] zyw)
+        {
+            int n = zyw.Length / 3; Vector3 mid = Vector3.zero; Vector3[] l = new Vector3[n], r = new Vector3[n]; for (int i = 0; i < n; i++) { l[i] = new Vector3(-zyw[i * 3 + 2], zyw[i * 3 + 1], zyw[i * 3]); r[i] = new Vector3(zyw[i * 3 + 2], l[i].y, l[i].z); mid += new Vector3(0, l[i].y, l[i].z) / n; } Vector3 q = O + Q * (mid * S);
+            for (int i = 0; i < n; i++) { int j = (i + 1) % n, a = Add(l[i], k); Add(r[i], k); Add(r[j], k); Add(l[j], k); Out(a, a + 1, a + 2, q); Out(a, a + 2, a + 3, q); } foreach (Vector3[] s in new[] { l, r }) { Vector3 c = Vector3.zero; foreach (Vector3 p in s) c += p / n; int m = Add(c, k); foreach (Vector3 p in s) Add(p, k); for (int i = 0; i < n; i++) Out(m, m + 1 + i, m + 1 + (i + 1) % n, q); } return this;
+        }
         /// Feather or leaf: a thin pointed oval with two faces. "dir" is its length, "side" its width.
         public Kit Leaf(Vector3 root, Vector3 dir, Vector3 side, float len, float wide, Func<float, bool, Color> col, float bend = 0)
         {

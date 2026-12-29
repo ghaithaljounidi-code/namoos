@@ -76,6 +76,7 @@ namespace Namoos
         /// Flying. power: 0 glide, 1 full beat. dive: wings closed.
         public void Fly(float dt, float power, bool dive, float turn, float climb)
         {
+            if (perch != 0) for (int i = 0; i < 2; i++) hand[i].localScale = Vector3.one; body.localScale = Vector3.one; head.localPosition = new Vector3(0, .115f, .49f); if (hood.activeSelf) { hood.SetActive(false); eyes.SetActive(true); }
             perch = 0; if (legs.gameObject.activeSelf) legs.gameObject.SetActive(false); fold = Mathf.Lerp(fold, dive ? .92f : 0, 1 - Mathf.Exp(-dt * 7)); amp = Mathf.Lerp(amp, power, 1 - Mathf.Exp(-dt * 5)); beat += dt * Mathf.Lerp(5.5f, 17, amp);
             Pose(8 + Mathf.Sin(beat) * Mathf.Lerp(4, 38, amp), Mathf.Sin(beat - 1.1f) * Mathf.Lerp(4, 30, amp), fold, turn * 7); body.localRotation = head.localRotation = Quaternion.identity; body.localPosition = new Vector3(0, -Mathf.Sin(beat) * .03f * amp, 0); head.localRotation = Quaternion.Euler(-climb * 8, turn * 16, -turn * 10); tail.localRotation = Quaternion.Euler(climb * 12, 0, turn * 14); tail.localScale = new Vector3(Mathf.Lerp(1.15f, .55f, fold), 1, 1);
         }

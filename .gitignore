@@ -1,0 +1,16 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+UserSettings/
+*.sln
+*.slnx
+.vs/
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+/Shots/

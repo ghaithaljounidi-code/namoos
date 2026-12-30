@@ -13,7 +13,7 @@ namespace Namoos.EditorTools
         const string Scene = "Assets/Scenes/Namoos.unity", MatDir = "Assets/Resources/Mats/";
 
         // First opening: prepares everything alone.
-        static NamoosSetup() { EditorApplication.delayCall += () => { if (!File.Exists(Scene) && !EditorApplication.isPlayingOrWillChangePlaymode) Prepare(); }; }
+        static NamoosSetup() { EditorApplication.delayCall += () => { if ((!File.Exists(Scene) || !File.Exists(MatDir + "Sway.mat")) && !EditorApplication.isPlayingOrWillChangePlaymode) Prepare(); }; }
 
         [MenuItem("Namoos/1 - Prepare project")]
         public static void Prepare() { Materials(); Quality(); MakeScene(); Player(); AssetDatabase.SaveAssets(); Debug.Log("Namoos: ready. Menu Namoos > 2 - Play."); }
@@ -68,12 +68,12 @@ namespace Namoos.EditorTools
         }
         static void Materials()
         {
-            // if our own shader ever fails in a new Unity version, the game still shows its colours with a ready Unity shader
-            Shader t = Shader.Find("Namoos/Toon"); if (t == null || ShaderUtil.ShaderHasError(t)) { Debug.LogWarning("Namoos: the cartoon shader did not compile here, using Unity's simple one."); t = Shader.Find("Universal Render Pipeline/Particles/Simple Lit"); } Material toon = Make("Toon", t); toon.enableInstancing = true;
+            Shader t = Shader.Find("Namoos/Real"); if (t == null || ShaderUtil.ShaderHasError(t)) { Debug.LogError("Namoos: the Real shader did not compile here."); if (t == null) return; }
+            Material solid = Make("Solid", t); solid.enableInstancing = true; Make("Cut", t).SetFloat("_Cutoff", .45f); Make("Sand", t).SetFloat("_Sand", 1); Make("Sway", t).SetFloat("_Sway", 1); Make("Flame", Shader.Find("Namoos/Flame")); AssetDatabase.DeleteAsset(MatDir + "Toon.mat"); AssetDatabase.DeleteAsset("Assets/Shaders/NamoosToon.shader");
             Material m = Make("Glow", Shader.Find("Universal Render Pipeline/Particles/Unlit")); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_Cull", 0); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent; m.SetColor("_BaseColor", Color.white);
-            Sky("day", 0x3E9BDC, 0x9AD2EE, 0xF6E7C8, 0xFFE9B0, 0); Sky("sunset", 0x4A5FA8, 0xE08F8A, 0xFFC27E, 0xFFB054, 0); Sky("night", 0x0B1236, 0x27336E, 0x4A5A9A, 0x8FB2FF, 1); Sky("winter", 0x6F9CCB, 0xB9D2E6, 0xE4EAF0, 0xFFF4DE, 0); Sky("haze", 0x9DB3B4, 0xD6C9A4, 0xE6D0A2, 0xFFE2A0, 0);
+Sky("day", 0x2B62A6, 0x7FB0D8, 0xDCDCD2, 0xFFE7C0, 0, .45f); Sky("sunset", 0x35568C, 0xB59A9C, 0xF0B27C, 0xFFA04E, 0, .8f); Sky("night", 0x050915, 0x0E1730, 0x26304C, 0x8FA6D8, 1, .22f); Sky("winter", 0x5D86B4, 0xA9C1D6, 0xDDE2E6, 0xFFF1DA, 0, .9f); Sky("haze", 0x8E9A98, 0xC4B894, 0xDCC8A0, 0xFFE0A8, 0, .25f);
         }
-        static void Sky(string n, int top, int mid, int low, int glow, float stars) { Material m = Make("Sky_" + n, Shader.Find("Namoos/Sky")); m.SetColor("_Top", Data.Hex(top)); m.SetColor("_Mid", Data.Hex(mid)); m.SetColor("_Low", Data.Hex(low)); m.SetColor("_Glow", Data.Hex(glow)); m.SetFloat("_Stars", stars); }
+        static void Sky(string n, int top, int mid, int low, int glow, float stars, float cloud) { Material m = Make("Sky_" + n, Shader.Find("Namoos/Sky")); m.SetColor("_Top", Data.Hex(top)); m.SetColor("_Mid", Data.Hex(mid)); m.SetColor("_Low", Data.Hex(low)); m.SetColor("_Glow", Data.Hex(glow)); m.SetFloat("_Stars", stars); m.SetFloat("_Cloud", cloud); }
 
         static void MakeScene()
         {
@@ -99,7 +99,7 @@ namespace Namoos.EditorTools
         }
         static void Player()
         {
-            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.2.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; NoStatistics(); KeepPost();
+            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.3.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.backgroundColor = new Color(.02f, .015f, .03f); NoStatistics(); KeepPost();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.ghaithaljonidi.namoos"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.ghaithaljonidi.namoos"); PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.All;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = false; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = true; PlayerSettings.allowedAutorotateToLandscapeRight = true;
             SerializedObject so = new SerializedObject(GraphicsSettings.GetGraphicsSettings()); Set(so, "m_FogStripping", 1); foreach (string k in new[] { "m_FogKeepLinear", "m_FogKeepExp", "m_FogKeepExp2" }) SetB(so, k, true); so.ApplyModifiedPropertiesWithoutUndo();

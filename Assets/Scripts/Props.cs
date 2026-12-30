@@ -25,28 +25,13 @@ namespace Namoos
         public static Mesh Stone(System.Random r, Color c) { Kit k = new Kit(); k.Rock(1.6f, 1.5f, 1.4f, c, Kit.Mix(c, Color.white, .35f), r); k.At(1.7f, 0, .6f).Rock(.8f, .7f, .8f, c, Kit.Mix(c, Color.white, .3f), r); return k.Mesh("Stone"); }
 
         /// Black goat-hair tent with a woven band.
-        public static Mesh Tent()
-        {
-            Kit k = new Kit(); Color wool = H(0x2B2320), band = H(0xF1E6CF), red = H(0xB02A22); const int n = 13; for (int face = 0; face < 2; face++) { k.At(0, face == 0 ? .05f : 0, 0); if (face == 1) k.Turn(Quaternion.Euler(0, 180, 0)); k.Sheet(n, 6, (x, z) => { float u = x / (n - 1f) * 2 - 1, w = z / 5f; float ridge = 3.4f - Mathf.Abs(Mathf.Sin(u * 4.7f)) * .55f; return new Vector3(u * 6.5f, Mathf.Lerp(ridge, .9f, w * w * .6f + w * .4f), w * 4 - .02f); }, (x, z) => z == 3 ? band : z == 4 ? red : wool); }
-            k.Turn(Quaternion.identity); for (int i = -1; i <= 1; i++) { k.At(i * 4.2f, 0, 0).Post(.09f, .08f, 3.4f, H(0x9A6B3C), 6); k.At(i * 5.5f, 0, 4).Post(.07f, .07f, 1.1f, H(0x9A6B3C), 6); k.At(i * 5.5f, 0, -4).Post(.07f, .07f, 1.1f, H(0x9A6B3C), 6); }
-            k.At(0, .02f, 5.6f).Box(7, .06f, 3.2f, red); k.At(0, .05f, 5.6f).Box(6.2f, .06f, 2.4f, band); k.At(0, .08f, 5.6f).Box(5.6f, .06f, 1.8f, wool); for (int i = -1; i <= 1; i++) k.At(i * 2.3f, .1f, 4.3f).Box(1.9f, .5f, .55f, i == 0 ? band : red, .92f); return k.Mesh("Tent");
-        }
-        public static Mesh Fire() { Kit k = new Kit(); for (int i = 0; i < 7; i++) { float a = i * .9f; k.At(Mathf.Cos(a) * .7f, .1f, Mathf.Sin(a) * .7f).Ball(.22f, .17f, .2f, H(0x7C6A5A), 6); } for (int i = 0; i < 3; i++) { float a = i * 2.1f; k.At(Mathf.Cos(a) * .15f, .12f, Mathf.Sin(a) * .15f).Post(.2f, .01f, .9f - i * .2f, i == 0 ? H(0xFFD24A) : H(0xF2731F), 6); } return k.Mesh("Fire"); }
+        public static Mesh Tent() { return Real.Camp("tent"); }
+        public static Mesh Fire() { return Real.Camp("fire"); }
         /// Round goblet perch.
         public static Mesh Perch(Gear g) { Kit k = new Kit(); k.Post(.05f, .05f, .95f, H(0x7A4F2B), 8); k.At(0, 0, 0).Post(.24f, .06f, .14f, H(0x7A4F2B), 10); k.At(0, .85f, 0).Post(.10f, .27f, .22f, g.main, 14); k.At(0, 1.07f, 0).Post(.28f, .28f, .07f, g.trim, 14); k.At(0, 1.14f, 0).Post(.24f, .24f, .035f, H(0x5F8A46), 14); return k.Mesh("Perch"); }
 
-        /// A falconer. arm: the glove is lifted for the falcon.
-        public static Mesh Man(int red, bool arm)
-        {
-            Kit k = new Kit(); Color robe = H(0xFBF8F0), fold = H(0xE6E0D2), skin = H(0xC58A5C), cloth = red == 1 ? H(0xE9DAD2) : Color.white, check = red == 1 ? H(0xC8372D) : H(0xF0EEE8), black = H(0x1B1714);
-            Quaternion q = Kit.Up; k.Turn(q).Loft(14, (a, t) => (int)(a / 25.8f) % 3 == 0 ? fold : robe, new Kit.Ring(.06f, 0, .30f, .25f), new Kit.Ring(.55f, 0, .27f, .22f), new Kit.Ring(.95f, 0, .26f, .20f), new Kit.Ring(1.28f, 0, .29f, .19f), new Kit.Ring(1.42f, 0, .20f, .14f), new Kit.Ring(1.48f, 0, .09f, .09f)); k.Turn(Quaternion.identity); for (int s = -1; s <= 1; s += 2) k.At(s * .12f, .05f, .10f).Ball(.08f, .05f, .16f, H(0x6B4226), 7);
-            k.At(0, 1.64f, 0).Ball(.155f, .19f, .165f, skin, 14); k.At(0, 1.60f, .165f).Ball(.03f, .035f, .035f, skin, 6); for (int s = -1; s <= 1; s += 2) { k.At(s * .06f, 1.67f, .150f).Ball(.022f, .028f, .015f, black, 7); k.At(s * .06f, 1.715f, .150f).Ball(.036f, .010f, .012f, black, 6); } k.At(0, 1.535f, .105f).Ball(.105f, .065f, .07f, black, 10); k.At(0, 1.565f, .158f).Ball(.055f, .014f, .014f, black, 7);
-            k.At(0, 1.70f, -.03f).Ball(.195f, .165f, .195f, cloth, 14); for (int s = -1; s <= 1; s += 2) k.At(s * .155f, 1.86f, -.02f).Leaf(Vector3.zero, new Vector3(s * .16f, -1, .06f).normalized, new Vector3(0, .05f, 1), .66f, .30f, (t, u) => (int)(t * 9) % 2 == 0 ? cloth : check, .02f); k.At(0, 1.84f, -.14f).Leaf(Vector3.zero, new Vector3(0, -1, -.22f).normalized, new Vector3(1, 0, 0), .78f, .46f, (t, u) => (int)(t * 9) % 2 == 0 ? cloth : check, .02f);
-            for (int i = 0; i < 2; i++) k.At(0, 1.775f + i * .038f, -.03f).Turn(Kit.Up).Torus(.178f, .020f, f => black, 18, 6); k.Turn(Quaternion.identity);
-            k.At(-.27f, 1.32f, 0).Turn(Quaternion.Euler(82, -8, 0)).Loft(9, robe, new Kit.Ring(0, 0, .09f, .09f), new Kit.Ring(.30f, 0, .085f, .085f), new Kit.Ring(.56f, 0, .10f, .10f)); k.At(-.31f, .73f, .08f).Turn(Quaternion.identity).Ball(.055f, .075f, .055f, skin, 8);
-            if (arm) { k.At(.26f, 1.30f, 0).Turn(Quaternion.Euler(28, 48, 0)).Loft(9, robe, new Kit.Ring(0, 0, .09f, .09f), new Kit.Ring(.34f, 0, .09f, .09f)); k.At(.49f, 1.14f, .20f).Turn(Quaternion.Euler(-22, 18, 0)).Loft(9, (a, t) => t > .45f ? H(0x7A4A22) : robe, new Kit.Ring(0, 0, .09f, .09f), new Kit.Ring(.14f, 0, .10f, .10f), new Kit.Ring(.15f, 0, .115f, .115f), new Kit.Ring(.40f, 0, .085f, .085f)); k.At(.62f, 1.31f, .62f).Turn(Quaternion.identity).Ball(.085f, .08f, .10f, H(0x7A4A22), 9); }
-            else { k.At(.27f, 1.32f, 0).Turn(Quaternion.Euler(82, 8, 0)).Loft(9, robe, new Kit.Ring(0, 0, .09f, .09f), new Kit.Ring(.30f, 0, .085f, .085f), new Kit.Ring(.56f, 0, .10f, .10f)); k.At(.31f, .73f, .08f).Turn(Quaternion.identity).Ball(.055f, .075f, .055f, skin, 8); } return k.Mesh("Man");
-        }
+        /// A man who stands there; red: shemagh, arm: ready for a falcon.
+        public static GameObject Man(int red, bool arm, Transform root, float x, float y, float z, float yaw, float size) { ManModel m = ManModel.Make(root, red == 1 ? 0 : 1, red, size, red == 1 ? 1 : 0, true, red == 1 ? ManModel.Nashmi : 0, arm); m.carry = arm; m.Walk(0, 0); m.transform.localPosition = new Vector3(x, y, z); m.transform.localRotation = Quaternion.Euler(0, yaw, 0); return m.gameObject; }
         public static Mesh Camel()
         {
             Kit k = new Kit(); Color a = H(0xCF9A5E), b = H(0xB37D45), d = H(0x5C3D22); k.At(0, 1.95f, 0).Loft(12, (q, t) => Mathf.Sin(q * Mathf.Deg2Rad) > .7f ? b : a, new Kit.Ring(-1.15f, 0, .18f, .22f), new Kit.Ring(-.9f, .02f, .42f, .46f), new Kit.Ring(-.4f, .08f, .50f, .58f), new Kit.Ring(.15f, .05f, .50f, .60f), new Kit.Ring(.7f, 0, .42f, .52f), new Kit.Ring(1.05f, .05f, .22f, .30f)); k.At(0, 2.62f, -.12f).Ball(.34f, .52f, .52f, b, 10);
@@ -67,7 +52,7 @@ namespace Namoos
         public static GameObject Put(Mesh m, Transform root, float x, float y, float z, float yaw, float size = 1, bool shadow = true) { GameObject g = Kit.Put(m, m.name, root, null, shadow); g.transform.localPosition = new Vector3(x, y, z); g.transform.localRotation = Quaternion.Euler(0, yaw, 0); g.transform.localScale = Vector3.one * size; return g; }
         public static void Camp(World w, Transform root, bool pool)
         {
-            Mesh man = Man(1, false), man2 = Man(0, false), camel = Camel(); Put(Tent(), root, -9, w.Sand(-9, 9), 9, 160, 1.25f); Put(Fire(), root, -2, w.Sand(-2, 2), 2, 0, 1.2f); Put(man, root, -4.4f, w.Sand(-4, 3), 3.4f, 118, 1.15f); Put(man2, root, -.6f, w.Sand(0, 4), 4.6f, 205, 1.15f); Put(camel, root, 12, w.Sand(12, 14), 14, 215); Put(camel, root, 17, w.Sand(17, 10), 11, 250, .92f); if (!pool) return;
+            Mesh camel = Camel(); Put(Tent(), root, -9, w.Sand(-9, 9), 9, 160, 1.25f); Put(Fire(), root, -2, w.Sand(-2, 2), 2, 0, 1.2f); Man(1, false, root, -4.4f, w.Sand(-4, 3), 3.4f, 118, 1.15f); Man(0, false, root, -.6f, w.Sand(0, 4), 4.6f, 205, 1.15f); Put(camel, root, 12, w.Sand(12, 14), 14, 215); Put(camel, root, 17, w.Sand(17, 10), 11, 250, .92f); if (!pool) return;
             Color a = H(0x2FA3B5), b = H(0x7FD6D3); GameObject p = new Kit().Sheet(2, 2, (x, z) => new Vector3(x * 34 - 17, 0, z * 24 - 12), (x, z) => z == 0 ? a : b).Make("Pool", root, null, false); p.transform.localPosition = new Vector3(26, .14f, -22);
         }
         public static void Scatter(World w, Transform root, System.Random r)
@@ -80,19 +65,19 @@ namespace Namoos
                 float a = (float)r.NextDouble() * 6.283f, q = Mathf.Sqrt((float)r.NextDouble()) * 640; float x = Mathf.Cos(a) * q, z = Mathf.Sin(a) * q; if (i % 4 != 0) { Vector3 n = w.Path[r.Next(w.Path.Length)]; x = n.x + (float)(r.NextDouble() - .5) * 150; z = n.z + (float)(r.NextDouble() - .5) * 150; q = Mathf.Sqrt(x * x + z * z); } float y = w.Sand(x, z); if (y < w.Water + 1.2f || q < (c.village ? 104 : c.fort ? 48 : 34) || w.PathDistance(x, z) < 15 || Mathf.Abs(w.Sand(x + 4, z) - w.Sand(x - 4, z)) > 3.4f || Mathf.Abs(w.Sand(x, z + 4) - w.Sand(x, z - 4)) > 3.4f) continue;
                 float turn = (float)r.NextDouble() * 360, size = 1.15f + (float)r.NextDouble() * .7f; Mesh m; if (placed < trees) m = c.green > 0 || c.sea > 0 ? palm[r.Next(3)] : r.Next(3) == 0 ? palm[r.Next(3)] : samr; else { int k = r.Next(10); m = k < 5 ? bush : k < 9 ? stone[r.Next(2)] : camel; if (m == camel) size = 1.25f; else if (m != bush) size *= 1.4f; } Put(m, root, x, y - .1f, z, turn, size, m != bush); if (m != bush) w.Round(x, z, m == stone[0] || m == stone[1] ? 1.5f * size : m == camel ? 1.3f : .5f); placed++;
             }
-            if (c.mood != "night") for (int i = 0; i < 11; i++) { float a = i * .571f + .2f, q = 420 + (float)r.NextDouble() * 330; Put(cloud, root, Mathf.Cos(a) * q, 190 + (float)r.NextDouble() * 60, Mathf.Sin(a) * q, a * 57, 1.2f + (float)r.NextDouble(), false); }
+            if (c.mood != "night") for (int i = 0; i < 11; i++) { float a = i * .571f + .2f, q = 420 + (float)r.NextDouble() * 330;  }
         }
         /// Plants and stones of the hunting grounds, thicker near the track where the player drives.
         static void Wild(World w, Transform root, System.Random r, Mesh[] palm, Mesh samr, Mesh[] stone, Mesh camel, Mesh cloud)
         {
             Course c = w.C; bool cold = c.snow > 0; Mesh[] soft = c.plants == 1 ? new[] { Ghada(r), Ghada(r), Bush(r) } : c.plants == 2 ? new[] { Grass(r, H(0x8E8A4C), H(0xD9C982)), Grass(r, H(0x7F8B4A), H(0xC9C27A)), Bush(r) } : new[] { Bush(r) }; int all = c.plants == 0 ? 60 : 330, put = 0; float reach = c.peaks > 0 ? 440 : 600;
             for (int i = 0; i < 4000 && put < all; i++) { float a = (float)r.NextDouble() * 6.283f, q = Mathf.Sqrt((float)r.NextDouble()) * reach, x = Mathf.Cos(a) * q, z = Mathf.Sin(a) * q; if (i % 3 != 0) { Vector3 n = w.Path[r.Next(w.Path.Length)]; x = n.x + (float)(r.NextDouble() - .5) * 130; z = n.z + (float)(r.NextDouble() - .5) * 130; q = Mathf.Sqrt(x * x + z * z); } if (q < 52 || w.PathDistance(x, z) < 8 || Mathf.Abs(w.Sand(x + 4, z) - w.Sand(x - 4, z)) > 3.6f || Mathf.Abs(w.Sand(x, z + 4) - w.Sand(x, z - 4)) > 3.6f) continue; float s = 1.1f + (float)r.NextDouble() * .9f; int k = r.Next(12); bool rock = k > 9, animal = k == 9 && put % 5 == 0; if (rock && c.plants == 0) continue; Mesh m = rock ? stone[r.Next(2)] : animal ? camel : soft[r.Next(soft.Length)]; if (c.plants == 1 && k == 0) m = samr; Put(m, root, x, w.Sand(x, z) - .08f, z, (float)r.NextDouble() * 360, animal ? 1.2f : s, rock || animal || m == samr); if (rock) w.Round(x, z, 1.4f * s); else if (animal) w.Round(x, z, 1.3f); else if (m == samr) w.Round(x, z, .5f); put++; }
-            int clouds = cold ? 14 : c.mood == "haze" ? 4 : 9; for (int i = 0; i < clouds; i++) { float a = i * 6.283f / clouds + .2f, q = 420 + (float)r.NextDouble() * 330; Put(cloud, root, Mathf.Cos(a) * q, 200 + (float)r.NextDouble() * 60, Mathf.Sin(a) * q, a * 57, 1.2f + (float)r.NextDouble(), false); }
+            int clouds = cold ? 14 : c.mood == "haze" ? 4 : 9; for (int i = 0; i < clouds; i++) { float a = i * 6.283f / clouds + .2f, q = 420 + (float)r.NextDouble() * 330;  }
         }
         /// Flags and spectators under the last ring.
         public static void Finish(World w, Gate g, Transform root)
         {
-            Vector3 side = new Vector3(g.n.z, 0, -g.n.x); Mesh f = Flag(H(0x7A1433), Color.white), m1 = Man(1, false), m2 = Man(0, true); for (int i = 0; i < 6; i++) { float s = i % 2 == 0 ? 1 : -1; Vector3 p = g.p + side * (s * 13) - g.n * (i / 2 * 9); float y = w.Ground(p.x, p.z); if (y <= w.Water + .01f) continue; Put(f, root, p.x, y, p.z, g.yaw); p = p + side * (s * 3); Put(i % 4 < 2 ? m1 : m2, root, p.x, w.Ground(p.x, p.z), p.z, g.yaw + 180 + s * -40, 1.3f); }
+            Vector3 side = new Vector3(g.n.z, 0, -g.n.x); Mesh f = Flag(H(0x7A1433), Color.white); for (int i = 0; i < 6; i++) { float s = i % 2 == 0 ? 1 : -1; Vector3 p = g.p + side * (s * 13) - g.n * (i / 2 * 9); float y = w.Ground(p.x, p.z); if (y <= w.Water + .01f) continue; Put(f, root, p.x, y, p.z, g.yaw); p = p + side * (s * 3); Man(i % 4 < 2 ? 1 : 0, i % 4 >= 2, root, p.x, w.Ground(p.x, p.z), p.z, g.yaw + 180 + s * -40, 1.3f); }
         }
     }
 }

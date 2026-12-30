@@ -106,7 +106,7 @@ namespace Namoos
         {
             const int P = 6; int size = (N - 1) / P; for (int b = 0; b < P; b++) for (int a = 0; a < P; a++) { int x0 = a * size, z0 = b * size; new Piece(this, x0, z0, size).Make(root); }
             // the desert goes on under the haze
-            Color far = C.sea > 0 ? Data.Hex(0x1F6E86) : Kit.Mix(C.sandLow, C.sandHigh, .4f); new Kit().Sheet(2, 2, (x, z) => new Vector3(x * 8000 - 4000, C.sea > 0 ? 0 : -.35f, z * 8000 - 4000), (x, z) => far).Make("Far", root, null, false);
+            Color far = C.sea > 0 ? Data.Hex(0x1F6E86) : Kit.Mix(C.sandLow, C.sandHigh, .4f); new Kit().Sheet(2, 2, (x, z) => new Vector3(x * 8000 - 4000, C.sea > 0 ? 0 : -.35f, z * 8000 - 4000), (x, z) => far).Make("Far", root, C.sea > 0 ? null : Kit.Ground, false);
             if (ringOn == null) { ringOn = RingMesh(Data.Hex(0xFFC928), Data.Hex(0xFFF1B8), .62f); ringNext = RingMesh(Data.Hex(0xF4F0E6), Data.Hex(0xD9583A), .38f); ringOff = RingMesh(Data.Hex(0xB9AFA0), Data.Hex(0xB9AFA0), .2f); }
             foreach (Gate g in Gates) { g.go = Kit.Put(ringNext, "Gate", root, null, false); g.go.transform.localPosition = g.p; g.go.transform.localRotation = Quaternion.Euler(0, g.yaw, 0); g.mesh = g.go.GetComponent<MeshFilter>(); }
             Mesh air = AirMesh(); foreach (Vector3 a in Air3) { GameObject o = Kit.Put(air, "Air", root, Kit.Glow, false); o.transform.localPosition = a; spin.Add(o.transform); }
@@ -116,7 +116,7 @@ namespace Namoos
         {
             readonly World w; readonly int x0, z0, n; public Piece(World w, int x0, int z0, int n) { this.w = w; this.x0 = x0; this.z0 = z0; this.n = n; }
             Vector3 At(int i, int j) { return new Vector3((x0 + i) * Cell - Half, w.h[x0 + i, z0 + j], (z0 + j) * Cell - Half); }
-            public void Make(Transform root) { Mesh m = new Kit().Sheet(n + 1, n + 1, At, (i, j) => { Vector3 p = At(i, j); return w.Paint(p.x, p.z); }).Mesh("Ground", p => w.Normal(p.x, p.z)); Kit.Put(m, "Ground", root, null, false); }
+            public void Make(Transform root) { Mesh m = new Kit().Sheet(n + 1, n + 1, At, (i, j) => { Vector3 p = At(i, j); return w.Paint(p.x, p.z); }).Mesh("Ground", p => w.Normal(p.x, p.z)); Kit.Put(m, "Ground", root, Kit.Ground, true); }
         }
         static Mesh AirMesh()
         {

@@ -68,14 +68,14 @@ def thobe(o, J, body):
     big.sort(key=len); print('robe pieces', [len(c) for c in big]); keep = bm.copy(); far = [c for c in big[:-1] if min(v.co.y for v in c) > 1.0]; ids = {v.index for c in far for v in c}; bmesh.ops.delete(bm, geom=[v for c in big[:-1] for v in c], context='VERTS')
     keep.verts.ensure_lookup_table(); bmesh.ops.delete(keep, geom=[v for v in keep.verts if v.index not in ids], context='VERTS'); keep.normal_update(); nk = neck
     for v in keep.verts:
-        if v.co.y < 1.3: v.co += v.normal*.014
+        if v.co.y < 1.3: v.co += v.normal*.0045
     trim = obj('trim', keep, 'thobe'); trim.data.materials.clear(); trim.data.materials.append(mat('thobe'))
     bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > .022], cuts=1, use_grid_fill=True); bmesh.ops.triangulate(bm, faces=bm.faces); bm.normal_update(); cz = J['Hips'].z
     A = {s: (J[s+'Arm'], J[s+'ForeArm'], J[s+'Hand']) for s in ('Left', 'Right')}
     for v in bm.verts:
         arm = abs(v.co.x) > .19 and v.co.y > .98; y = v.co.y
         if arm:
-            q = min(1, max(0, (abs(v.co.x)-.20)/.10)); v.co += v.normal*.013*q
+            q = min(1, max(0, (abs(v.co.x)-.20)/.10))*min(1, max(0, (min((v.co-A[s][2]).length for s in A)-.09)/.10)); v.co += v.normal*.013*q
         else:
             q = min(1, max(0, (1.40-y)/.45)); d = Vector((v.co.x, 0, v.co.z-cz)); an = math.atan2(d.x, d.z); d.normalize(); low = min(1, max(0, (1.0-y)/.8)); v.co += d*(q*.020+low*(.022+.013*math.sin(an*9+.8)+.008*math.sin(an*17)))
     bm.to_mesh(t.data); bm.free(); t.data.materials.clear(); t.data.materials.append(mat('thobe')); g = t.vertex_groups.new(name='pin')
@@ -87,7 +87,9 @@ def thobe(o, J, body):
     simulate(t, 30, mass=.30, bend=.25, quality=8, tension=20); bpy.data.objects.remove(solid)
     m = t.modifiers.new('s', 'SMOOTH'); m.factor = .4; m.iterations = 3; bake(t); thin(t, 9000); return merge('thobe', [t, thin(trim, 900)])
 def simulate(o, frames, mass=.3, bend=.1, quality=8, tension=15, shrink=0, selfhit=False, stiffpin=1.0):
-    sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = frames+1; sc.gravity = (0, -9.81, 0); m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings; s.quality = quality; s.mass = mass; s.tension_stiffness = tension; s.compression_stiffness = tension*.6; s.shear_stiffness = 4; s.bending_stiffness = bend; s.air_damping = 2.2; s.tension_damping = 12; s.compression_damping = 12; s.shear_damping = 10; s.shrink_min = shrink; s.vertex_group_mass = 'pin'; s.pin_stiffness = stiffpin; c = m.collision_settings; c.collision_quality = 4; c.distance_min = .005; c.use_self_collision = selfhit; c.self_distance_min = .004; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames+1
+    sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = frames+1; sc.gravity = (0, -9.81, 0); m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings; s.quality = quality; s.mass = mass; s.tension_stiffness = tension; s.compression_stiffness = tension*.6; s.shear_stiffness = 4; s.bending_stiffness = bend; s.air_damping = 2.2; s.tension_damping = 12; s.compression_damping = 12; s.shear_damping = 10; s.shrink_min = shrink; s.vertex_group_mass = 'pin'
+    if o.data.shape_keys and 'flat' in o.data.shape_keys.key_blocks: s.rest_shape_key = o.data.shape_keys.key_blocks['flat']
+    s.pin_stiffness = stiffpin; c = m.collision_settings; c.collision_quality = 4; c.distance_min = .005; c.use_self_collision = selfhit; c.self_distance_min = .004; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames+1
     for f in range(1, frames+2): sc.frame_set(f)
     bake(o); sc.frame_set(1)
 
@@ -108,7 +110,7 @@ def limits(W, n):
 # ---- ghutra ---------------------------------------------------------------------------------------------------------
 def drape(J, solids, wrap, crown):
     """A folded square laid on the head as an open bell, then left to fall. For the tied ways the taken ends are cut and sewn on as bands."""
-    n = 104; bm = bmesh.new(); uv = bm.loops.layers.uv.new('uv'); grid = {}; c = crown; fz = .118; H = .84; ry = .119; rx, rz = .0935, .112; m = n/2; F = {}
+    n = 104; bm = bmesh.new(); uv = bm.loops.layers.uv.new('uv'); fl = bm.verts.layers.float_vector.new('flat'); grid = {}; c = crown; fz = .118; H = .84; ry = .119; rx, rz = .0935, .112; m = n/2; F = {}
     for j in range(n//2+1):
         for i in range(-n//2, n//2+1):
             if abs(i) > n//2-j: continue
@@ -116,8 +118,8 @@ def drape(J, solids, wrap, crown):
             if d < arc: q = d/arc*math.pi/2; p = Vector((math.sin(a)*math.sin(q)*ex, math.cos(q)*ry, math.cos(a)*math.sin(q)*ex)); f = 0
             else:
                 f = d-arc; e = math.atan2(math.sqrt(max(0, d*d-fz*fz)), fz) if abs(a) > .3 else abs(a); e = min(e, 1.55); k = (abs(a)-e)/(math.pi-e) if abs(a) > e else 0; aa = math.copysign(.86+(math.pi-.86)*max(0, min(1, k)), a) if f > 0 else a
-                mixf = min(1, f/.05); aa = a+(aa-a)*mixf; h = f if f < .07 else .07; o = max(0, f-.07); slope = .80 if abs(aa) > 1.2 else .62; w = ex+h*.12+o*slope; p = Vector((math.sin(aa)*w, -h-o*math.sqrt(1-slope*slope), math.cos(aa)*w+(o*.10 if abs(aa) < 1.2 else 0)))
-            grid[i, j] = bm.verts.new(c+p); F[i, j] = (f, a)
+                mixf = min(1, f/.05); aa = a+(aa-a)*mixf; h = f if f < .07 else .07; o = max(0, f-.07); st = min(1, max(0, (abs(aa)-.86)/1.1)); st = st*st*(3-2*st); slope = .62+.18*st; w = ex+h*.12+o*slope; p = Vector((math.sin(aa)*w, -h-o*math.sqrt(1-slope*slope), math.cos(aa)*w+o*.10*(1-st)))
+            grid[i, j] = bm.verts.new(c+p); grid[i, j][fl] = (x, 0, z); F[i, j] = (f, a)
     def cut(k):
         f, a = F[k]; s = 1 if a > 0 else -1; return f > .085 and abs(k[0]) > k[1]*1.25 and (wrap == 2 or wrap in (1, 4) and s > 0)
     for (i, j) in list(grid):
@@ -132,12 +134,14 @@ def drape(J, solids, wrap, crown):
         h = v.co.y-c.y
         if h > .020: g.add([v.index], 1, 'REPLACE')
         elif h > -.035 and v.co.z > c.z-.02: g.add([v.index], .6, 'REPLACE')
+    A = o.data.attributes['flat'].data; o.shape_key_add(name='Basis'); fk = o.shape_key_add(name='flat'); fk.value = 0
+    for v in o.data.vertices: fk.data[v.index].co = A[v.index].vector
     for s in solids: s.modifiers.new('c', 'COLLISION'); s.collision.thickness_outer = .007; s.collision.cloth_friction = 35; s.collision.damping = .7
     simulate(o, 52, mass=.18, bend=.035, quality=9, tension=14, selfhit=True)
     for s in solids: s.modifiers.clear()
     k = o.modifiers.new('s', 'SMOOTH'); k.factor = .4; k.iterations = 2; bake(o); soft(o); V = lambda *p: c+Vector(p)
-    if wrap == 1: B = [band([V(.090, -.045, .055), V(.106, .005, .035), V(.110, .055, .020), V(.078, .102, .008), V(.03, .126, .0), V(-.03, .126, -.005), V(-.078, .102, -.005), V(-.111, .05, -.005), V(-.122, -.05, .0), V(-.135, -.14, .015), V(-.140, -.215, .055), V(-.138, -.30, .092), V(-.135, -.42, .100)], [.03, .05, .06, .065, .065, .063, .06, .058, .06, .065, .07, .078, .085], c)]
-    elif wrap == 2: B = [band([V(s*.088, -.050, .050), V(s*.106, .010, .035), V(s*.108, .060, .020+q), V(s*.070, .108, .005+q), V(s*.01, .127+q, -.01), V(-s*.055, .115, -.03), V(-s*.088, .080, -.050)], [.03, .048, .055, .058, .055, .045, .025], c) for s, q in ((1, 0), (-1, .008))]
+    if wrap == 1: B = [band([V(.090, -.045, .055), V(.106, .005, .035), V(.109, .052, .020), V(.076, .093, .008), V(.03, .1165, .0), V(-.03, .1165, -.005), V(-.076, .093, -.005), V(-.110, .05, -.005), V(-.122, -.05, .0), V(-.135, -.14, .015), V(-.140, -.215, .055), V(-.138, -.30, .092), V(-.135, -.42, .100)], [.03, .05, .06, .065, .065, .063, .06, .058, .06, .065, .07, .078, .085], c)]
+    elif wrap == 2: B = [band([V(s*.088, -.050, .050), V(s*.106, .010, .035), V(s*.108, .060, .020+q), V(s*.070, .100, .005+q), V(s*.01, .118+q, -.01), V(-s*.055, .106, -.03), V(-s*.088, .080, -.050)], [.03, .048, .055, .058, .055, .045, .025], c) for s, q in ((1, 0), (-1, .008))]
     elif wrap == 4: B = [band([V(.092, -.01, .040), V(.098, -.055, .060), V(.070, -.088, .112), V(.0, -.098, .140), V(-.070, -.088, .112), V(-.103, -.070, .045), V(-.108, -.060, -.03), V(-.070, -.06, -.115)], [.025, .040, .050, .054, .050, .042, .04, .03], c+Vector((0, -.09, 0)))]
     else: B = []
     if wrap == 4: B.append(band([V(.10, -.13, .02), V(.075, -.165, .105), V(0, -.178, .135), V(-.08, -.165, .105), V(-.115, -.15, .02), V(-.07, -.15, -.09), V(.06, -.15, -.09), V(.10, -.13, .02)], [.035, .042, .046, .042, .035, .032, .032, .035], c+Vector((0, -.16, 0)), 1.8))
@@ -154,7 +158,7 @@ def band(way, half, centre, puff=1.0):
     for i in range(n):
         t = (P[min(i+1, n-1)]-P[max(i-1, 0)]).normalized(); o = P[i]-centre; o = (o-t*o.dot(t)).normalized(); s = t.cross(o); row = []
         for j in range(T):
-            b = 2*math.pi*j/T; x = math.cos(b); y = math.sin(b); fold = .0045*math.sin(x*8.5+i*.09)+.0025*math.sin(x*15-i*.13); thick = (.0075*puff*(1-abs(x)**3*.8)+(fold if y > 0 else 0)*(1-x*x*.6)); row.append(bm.verts.new(P[i]+s*x*hw[i]+o*(y*thick+.004)-o*x*x*hw[i]*.22))
+            b = 2*math.pi*j/T; x = math.cos(b); y = math.sin(b); fold = .0045*math.sin(x*8.5+i*.09)+.0025*math.sin(x*15-i*.13); thick = (.0075*puff*(1-abs(x)**3*.8)+(fold if y > 0 else 0)*(1-x*x*.6)); row.append(bm.verts.new(P[i]+s*x*hw[i]+o*(y*thick+.004)-o*x*x*hw[i]*.36))
         run += (P[i]-P[max(i-1, 0)]).length; g.append((row, run))
     for (a, u), (b, w) in zip(g, g[1:]):
         for j in range(T):
@@ -211,7 +215,7 @@ def small(o, n):
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); return thin(c, n)
 
 if __name__ == '__main__':
-    parts = []; info = open(OUT.replace('.bytes', '.txt'), 'w'); quick = 'quick' in sys.argv
+    parts = []; info = open(OUT.replace('.bytes', '_joints.txt'), 'w'); quick = 'quick' in sys.argv
     for f, src in enumerate(['n1', 'n2', 'n3']):
         fresh(); o, J = person(SRC+'/'+src+'.glb'); o.name = 'dressed'
         for m in o.data.materials: print(m.name, end=' ')
@@ -243,9 +247,9 @@ if __name__ == '__main__':
             if n in ('skin', 'hair', 'robe', 'shoe'): lo = small(ob, dict(skin=1300, hair=700, robe=1500, shoe=160)[n]); put(n+str(f)+'_far', lo, T if n != 'eyes' else [], robe_weights(lo, J, whole) if n == 'robe' else None)
         JJ = [Vector(), J['Head'], J['RightArm'], J['RightForeArm'], J['LeftArm'], J['LeftForeArm'], J['RightUpLeg'], J['RightLeg'], J['LeftUpLeg'], J['LeftLeg'], J['RightHand'], crown]
         info.flush(); info.write(' '.join('%.4f %.4f %.4f' % tuple(p) for p in JJ)+'\n')
-        gl = pick(nude, ['Skin'], 'gl'); bm = bmesh.new(); bm.from_mesh(gl.data); h = J['RightHand']; e = J['RightForeArm']; bmesh.ops.delete(bm, geom=[q for q in bm.faces if (q.calc_center_median()-h).dot((h-e).normalized()) < -.11 or (q.calc_center_median()-h).length > .30], context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.normal_update()
+        gl = pick(nude, ['Skin'], 'gl'); bm = bmesh.new(); bm.from_mesh(gl.data); h = J['RightHand']; e = J['RightForeArm']; bmesh.ops.delete(bm, geom=[q for q in bm.faces if (q.calc_center_median()-h).dot((h-e).normalized()) < -.045 or (q.calc_center_median()-h).length > .30], context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.normal_update()
         ax = (h-e).normalized()
-        for v in bm.verts: t = (v.co-h).dot(ax); v.co += v.normal*(.0045 if t > -.01 else .006+(-.01-t)*.42)
+        for v in bm.verts: t = (v.co-h).dot(ax); v.co += v.normal*(.0042 if t > -.01 else .0042+(-.01-t)*.10)
         bm.to_mesh(gl.data); bm.free(); gl.data.materials.clear(); gl.data.materials.append(mat('glove')); m = gl.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 3; bake(gl); thin(gl, 1500); w = np.zeros((len(gl.data.vertices), 10), 'f4'); w[:, 3] = 1; put('glove'+str(f), gl, T, w)
         # head cloth is sewn for every face
         def solid(ob):

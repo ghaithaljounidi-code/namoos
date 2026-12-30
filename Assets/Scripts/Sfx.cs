@@ -29,6 +29,8 @@ namespace Namoos
             if (engine == null) { float low = 0; engine = Clip("engine", 1, t => { float s = 0; for (int i = 1; i < 9; i++) s += Tone(48 * i, t) / i * (i % 2 == 0 ? 1 : .6f); low += (s * (.75f + .25f * Tone(24, t)) - low) * .35f; return low * .34f; }); }
             if (motor == null) { motor = host.AddComponent<AudioSource>(); motor.loop = true; motor.clip = engine; motor.volume = 0; motor.Play(); } motor.volume = power; motor.pitch = Mathf.Lerp(.7f, 2.5f, rev);
         }
+        /// Crackle of a camp fire, loud near the ear.
+        public static void Fire(GameObject host) { System.Random r = new System.Random(8); float low = 0, pop = 0; AudioClip c = Clip("fire", 5, t => { float w = (float)r.NextDouble() * 2 - 1; low += (w - low) * .03f; if (r.NextDouble() < .0011) pop = .3f + (float)r.NextDouble() * .7f; pop *= .982f; return (low * 1.5f + w * pop * .55f) * Mathf.Min(1, Mathf.Min(t, 5 - t) * 8); }); AudioSource s = host.AddComponent<AudioSource>(); s.clip = c; s.loop = true; s.volume = .45f; s.Play(); }
         static void Play(AudioClip c, float v) { if (one != null && c != null) one.PlayOneShot(c, v); }
         public static void Wind(float v) { if (air != null) { air.volume = Mathf.Lerp(.12f, .85f, Mathf.InverseLerp(10, 55, v)); air.pitch = Mathf.Lerp(.75f, 1.7f, Mathf.InverseLerp(10, 55, v)); } }
         public static void Ding() { Play(ding, .8f); } public static void Flap() { Play(flap, .5f); } public static void Cry() { Play(cry, .7f); } public static void Win() { Play(win, .8f); } public static void Miss() { Play(miss, .7f); } public static void Tap() { Play(tap, .6f); }

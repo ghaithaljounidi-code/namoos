@@ -14,5 +14,5 @@ if mode == 'all':
     for i in range(3): man((1-i)*1.1, i, [0, 1, 4][i], [0, 1, 1][i], ['f7f4ec', 'f7f4ec', 'e0cfae'][i], 10); 
     s = stage(1700, 900, (0, 1.4, 5.6), (0, 1.0, 0), 55)
 if mode == 'nashmi':
-    man(0, 1, 1, 1, 'f7f4ec', 18); s = stage(1100, 1100, (0, 1.62, 2.6), (0, 1.52, 0), 85)
+    man(0, int(sys.argv[4]) if len(sys.argv) > 4 else 1, 1, 1, 'f7f4ec', 18); s = stage(1100, 1100, (0, 1.62, 2.6), (0, 1.52, 0), 85)
 s.render.filepath = sys.argv[3]; bpy.ops.render.render(write_still=True)

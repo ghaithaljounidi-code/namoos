@@ -120,6 +120,7 @@ def build():
         x, y = x0+(x1-x0)*t, y0+(y1-y0)*t; q = math.radians(a); return Vector((math.cos(q)*(x+lift), .0+math.sin(q)*(y+lift), z))
     def tile(z, a, ln, w, kind, lift, role, da=0):
         p, e = on(z, a, lift), on(z-ln, a+da, lift*.8); q = math.radians(a); side = Vector((-math.sin(q), math.cos(q), 0)); d = e-p; o = quill(p, d, side, d.length, w, kind, 0, 0, role)
+        if role == 'flight': o.data.materials[1] = o.data.materials[0]
         mid = on(z-ln*.5, a+da*.5, lift)-(p+e)*.5
         for v in o.data.vertices: t = min(1, max(0, (v.co-p).dot(d)/d.length_squared)); v.co += mid*(4*t*(1-t))
         C.append(o)

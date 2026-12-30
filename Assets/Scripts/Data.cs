@@ -34,7 +34,7 @@ namespace Namoos
         public float Agility { get { return agility * Grow + trust * .10f; } }
     }
     [Serializable]
-    public class Bag { public int version = 1, coins = 150, current, open = 1, eggLeft, flights; public bool hasEgg, taught, mute, invert, noAssist; public string gift = "", gear = "sand", owned = ",sand,"; public Falcon egg = new Falcon(); public List<Falcon> falcons = new List<Falcon>(); public float[] best = new float[8]; public int[] stars = new int[8]; public int lureBest, quest, questDone; public string ride = "shadid", rides = ",shadid,"; public List<Tune> tunes = new List<Tune>(); public string trips = ",deira,syria,"; public int wrap, cloth, robe; public bool noAgal, full; public int[] caught = new int[3]; }
+    public class Bag { public int version = 1, coins = 150, current, open = 1, eggLeft, flights; public bool hasEgg, taught, mute, invert, noAssist; public string gift = "", gear = "sand", owned = ",sand,"; public Falcon egg = new Falcon(); public List<Falcon> falcons = new List<Falcon>(); public float[] best = new float[8]; public int[] stars = new int[8]; public int lureBest, quest, questDone; public string ride = "shadid", rides = ",shadid,"; public List<Tune> tunes = new List<Tune>(); public string trips = ",deira,syria,"; public int wrap, cloth, robe, face; public bool noAgal, full; public int[] caught = new int[3]; }
 
     public static class Data
     {

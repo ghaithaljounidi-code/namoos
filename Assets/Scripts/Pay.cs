@@ -63,7 +63,7 @@ namespace Namoos
 #else
         public static void Begin() { }
         static void Finish(string t) { }
-        public static string Price(Pack p) { return "تجربة"; }
+        public static string Price(Pack p) { string v; return prices.TryGetValue(p.id, out v) ? v : "تجربة"; }
         public static void Buy(Pack p) { if (!Application.isEditor) { Event("notready"); return; } Event("bought|" + p.id + "|"); }
         public static void Restore() { Event("restoredone"); }
 #endif

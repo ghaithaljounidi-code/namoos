@@ -50,6 +50,8 @@ namespace Namoos.EditorTools
                     case 18: Shot("9_settings"); Wait(.6); break;
                     case 19: App.Go(Mode.Menu); Wait(3); break;
                     case 20: Shot("10_home"); Wait(.8); break;
+                    case 21: string[] usd = { "9.99", "0.99", "2.99", "6.99" }; for (int i = 0; i < 4; i++) Pay.Event("price|" + Pay.Packs[i].id + "|" + usd[i] + " $"); App.Go(Mode.Menu, 0, "shop"); Wait(3); break; // the prices of the store
+                    case 22: Shot("11_shop"); Wait(.8); break;
                     default: if (old != null) JsonUtility.FromJsonOverwrite(old, Save.B); Save.Write(); SessionState.SetBool(On, false); EditorApplication.update -= Tick; Application.logMessageReceived -= Log; Note("done"); EditorApplication.ExitPlaymode(); break;
                 }
             }

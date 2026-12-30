@@ -13,11 +13,15 @@ namespace Namoos
     public static class Ads
     {
         public const int Coins = 50, PerDay = 5; const float Gap = 180; static bool begun; static float last = -999; static int flights;
-        // Google's public test numbers. Ghaith's own numbers replace them before publishing (PROMPT.md).
-#if UNITY_IOS
+        // Unity and development builds use Google's public test numbers: pressing our own real advertisements can close the AdMob account.
+#if UNITY_IOS && (UNITY_EDITOR || DEVELOPMENT_BUILD)
         public const string Reward = "ca-app-pub-3940256099942544/1712485313", Between = "ca-app-pub-3940256099942544/4411468910";
-#else
+#elif UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_STANDALONE
         public const string Reward = "ca-app-pub-3940256099942544/5224354917", Between = "ca-app-pub-3940256099942544/1033173712";
+#elif UNITY_IOS
+        public const string Reward = "ca-app-pub-9282932024603879/1175773146", Between = "ca-app-pub-9282932024603879/1223874605";
+#else
+        public const string Reward = "ca-app-pub-9282932024603879/7048771720", Between = "ca-app-pub-9282932024603879/5735690053";
 #endif
         static string Today { get { return "ads_" + DateTime.Now.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture); } }
         public static int LeftToday { get { return Mathf.Max(0, PerDay - PlayerPrefs.GetInt(Today, 0)); } }

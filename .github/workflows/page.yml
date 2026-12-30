@@ -1,4 +1,4 @@
-# صفحة المتجر في App Store Connect (نصوص، صور، ربط البناء). لا يرسل للمراجعة.
+# صفحة المتجر في App Store Connect (نصوص، صور، ربط البناء). الإرسال للمراجعة بوضع submit فقط وبأمر غيث.
 name: Namoos store listing
 
 on:
@@ -6,10 +6,10 @@ on:
     inputs:
       mode:
         type: choice
-        options: [check, fill, shots, iapshots, build, terms, testers]
+        options: [check, fill, shots, iapshots, build, terms, testers, submit]
         default: check
       number:
-        description: "رقم البناء (لوضع build فقط)"
+        description: "رقم البناء (build)، أو yes للإرسال الفعلي (submit)"
         default: ""
 
 permissions:

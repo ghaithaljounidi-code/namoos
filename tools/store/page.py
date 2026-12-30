@@ -1,5 +1,5 @@
-"""Fills the App Store page of Namoos through the App Store Connect API. Never submits for review.
-Usage: store_listing.py check | fill | shots | build <number>"""
+"""Fills the App Store page of Namoos through the App Store Connect API. Sends for review only in the mode submit, on Ghaith's order.
+Usage: store_listing.py check | fill | shots | build <number> | submit yes"""
 import hashlib, json, os, sys, glob
 import requests
 from packs import call, pages, rel, find_app
@@ -127,6 +127,24 @@ def build(n):
     call("PATCH", f"/v1/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": b[0]["id"]}})
     print("build", n, "attached to", v["attributes"]["versionString"])
 
+def submit(go):
+    """Only on Ghaith's order. Puts the version beside the four purchases of the draft, checks that all five are there, then sends it."""
+    v = version(); subs = list(pages(f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=20"))
+    for s in subs: print("submission", s["id"][:8], s["attributes"]["state"])
+    s = [x for x in subs if x["attributes"]["state"] == "READY_FOR_REVIEW"]
+    if len(s) != 1: sys.exit("expected one draft, found %d" % len(s))
+    s = s[0]["id"]
+    def items(): return list(pages(f"/v1/reviewSubmissions/{s}/items?limit=50&include=appStoreVersion"))
+    def has(x): return bool(((x.get("relationships") or {}).get("appStoreVersion") or {}).get("data"))
+    it = items()
+    if not any(has(x) for x in it):
+        call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": rel("reviewSubmissions", s), "appStoreVersion": rel("appStoreVersions", v["id"])}}}); it = items()
+    for x in it: print("item", x["attributes"], "version" if has(x) else "")
+    for x in pages(f"/v1/apps/{APP}/inAppPurchasesV2?limit=200"): print(x["attributes"]["productId"], x["attributes"]["state"])
+    if len(it) != 5: sys.exit("expected the version and four purchases, found %d" % len(it))
+    if go != "yes": return print("ready, not sent")
+    print("sent:", patch("reviewSubmissions", s, {"submitted": True})["data"]["attributes"]["state"]); version()
+
 if __name__ == "__main__":
     m = sys.argv[1]
-    {"check": check, "fill": fill, "shots": shots, "iapshots": iap_shots, "terms": terms, "testers": testers}[m]() if m != "build" else build(sys.argv[2])
+    {"check": check, "fill": fill, "shots": shots, "iapshots": iap_shots, "terms": terms, "testers": testers}[m]() if m not in ("build", "submit") else (build if m == "build" else submit)(sys.argv[2] if len(sys.argv) > 2 else "")

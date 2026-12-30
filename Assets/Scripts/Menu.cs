@@ -179,6 +179,7 @@ namespace Namoos
         {
             Head("الإعدادات"); Bag b = Save.B; Image p = Ui.Panel("Box", ui, Mid, new Vector2(0, -30), new Vector2(1120, 600), Ui.Night); p.raycastTarget = false; Switch(p.transform, 0, "الصوت", !b.mute, () => { b.mute = !b.mute; AudioListener.volume = b.mute ? 0 : 1; }); Switch(p.transform, 1, "المساعدة نحو الحلقات", !b.noAssist, () => b.noAssist = !b.noAssist); Switch(p.transform, 2, "عكس فوق وتحت", b.invert, () => b.invert = !b.invert);
             Ui.Label(p.transform, new Vector2(.5f, 0), new Vector2(0, 40), new Vector2(1040, 100), 34, "الأماكن مستوحاة من بيئة الخليج\nتقدمك محفوظ على جهازك فقط. الإعلانات من Google، عائلية وغير مخصصة لك", Ui.Cream);
+            Ui.Btn(ui, new Vector2(.5f, 0), new Vector2(0, m.y), new Vector2(520, 84), "سياسة الخصوصية", 42, Ui.Night, Color.white, () => Application.OpenURL(App.Privacy));
         }
         void Switch(Transform p, int i, string t, bool on, Action flip) { float y = -44 - i * 134; Ui.Label(p, TR, new Vector2(-50, y), new Vector2(760, 104), 56, t, Color.white, TextAnchor.MiddleRight); Ui.Btn(p, TL, new Vector2(50, y), new Vector2(230, 100), on ? "شغال" : "مطفي", 48, on ? Ui.Green : Ui.Faint, Color.white, () => { flip(); Save.Write(); Go("settings"); }); }
     }

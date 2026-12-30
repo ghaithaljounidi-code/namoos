@@ -9,6 +9,8 @@ namespace Namoos
     /// The only object in the scene. Shows the menu, a race or the lure training.
     public class App : MonoBehaviour
     {
+        /// The privacy page of the game; the stores ask for a link inside the game too.
+        public const string Privacy = "https://namoos-support.majedksa.com/privacy.html";
         public static Mode Now = Mode.Menu; public static int Course; public static string Page = "home";
         /// The player came to a page from the village, so "back" returns there.
         public static bool FromVillage; /// Place in Data.Grounds where the player walks; 0 is the village.

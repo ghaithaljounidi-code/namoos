@@ -4,7 +4,7 @@
 
 ## App Store Connect
 - **Bundle ID:** com.ghaithaljonidi.namoos، آيفون فقط، بالعرض. الفئة: Games > Racing، ثم Simulation. السعر: مجاني. Copyright: 2026 Ghaith Aljonidi
-- **Support URL:** https://namoos-support.majedksa.com/ ، **Privacy URL:** https://namoos-support.majedksa.com/privacy.html
+- **Support URL:** https://namoos-support.digtialsolutionqa.cloud/ ، **Privacy URL:** https://namoos-support.digtialsolutionqa.cloud/privacy.html
 - **Kids Category:** لا.
 - **App Privacy (بسبب AdMob فقط، حسب إفصاح Google):** Coarse Location، Device ID، Product Interaction، Advertising Data، Crash Data، Performance Data، Other Diagnostic Data.
   الأغراض: Third-Party Advertising وAnalytics. Linked to user وTracking: **يُراجع من تقرير الخصوصية في Xcode (Generate Privacy Report) قبل الإجابة**، لأن بيان خصوصية مكتبة Google هو المرجع. لا نعرض طلب ATT ولا نستعمل IDFA.
@@ -20,7 +20,7 @@ Ads: Google AdMob, rating G, child-directed treatment on every request, no track
 
 ## Google Play
 - **التطبيق:** لعبة، مجانية، الفئة Racing. فيها إعلانات: نعم. مشتريات: لا في أول نسخة أندرويد.
-- **Target audience:** 13-15 و16-17 و18+. اختيار أعمار أصغر يُدخل اللعبة في سياسة العائلات وشاشة عمر. **القرار لغيث.**
+- **Target audience:** 13-15 و16-17 و18+. اختيار أعمار أصغر يُدخل اللعبة في سياسة العائلات وشاشة عمر. **اعتمدها غيث: 13 وفوق (2026-12-30).**
 - **Advertising ID:** لا (`NamoosAdId.cs` يشيل الإذن من البناء؛ يُتأكد من ملف AAB).
 - **App access:** كل شيء متاح بلا تسجيل.
 - **Data safety:** يجمع ويشارك: نعم (Google AdMob). مشفّر أثناء النقل: نعم. طلب حذف: لا توجد حسابات ولا بيانات عندنا.
@@ -36,7 +36,7 @@ Ads: Google AdMob, rating G, child-directed treatment on every request, no track
 - **حساب شخصي:** غالبًا يُطلب اختبار مغلق (12 مختبرًا، 14 يومًا) قبل النشر.
 
 ## قبل التقديم
-- [ ] نشر صفحتي `store/site` على namoos-support.majedksa.com (بموافقة غيث)، وفتح الرابطين من الجوال
+- [x] نشر صفحتي `store/site` على namoos-support.digtialsolutionqa.cloud، والرابطان يعملان بـ https
 - [ ] تجربة على جوال حقيقي
 - [ ] أسعار المشتريات
 - [ ] شراء واسترجاع في Sandbox

@@ -38,7 +38,7 @@
 
 على الآيفون مشتريات اختيارية: نسخة كاملة تُشترى مرة واحدة، وعملات.
 
-سياسة الخصوصية: https://namoos-support.majedksa.com/privacy.html
+سياسة الخصوصية: https://namoos-support.digtialsolutionqa.cloud/privacy.html
 شروط الاستخدام: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
@@ -80,6 +80,6 @@ No account needed; progress stays on your device. Free to play, with family-frie
 
 Optional purchases: a one-time full version, and coins.
 
-Privacy Policy: https://namoos-support.majedksa.com/privacy.html
+Privacy Policy: https://namoos-support.digtialsolutionqa.cloud/privacy.html
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```

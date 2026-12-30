@@ -1,0 +1,27 @@
+# مشتريات ناموس في App Store Connect. لا يبني ولا يرسل للمراجعة.
+name: Namoos purchases
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, create]
+        default: check
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/store/packs.py "$MODE"

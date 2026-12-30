@@ -30,10 +30,6 @@ namespace Namoos.EditorTools
             if (!File.Exists(Scene)) Prepare(); Directory.CreateDirectory("Builds"); EditorUserBuildSettings.buildAppBundle = false; EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
             var r = BuildPipeline.BuildPlayer(new[] { Scene }, "Builds/Namoos.apk", BuildTarget.Android, BuildOptions.None); Debug.Log("Namoos: APK " + r.summary.result + ", errors " + r.summary.totalErrors);
         }
-        // Open the result on the Mac with Xcode.
-        [MenuItem("Namoos/6 - Xcode project for iPhone")]
-        public static void Xcode() { if (!File.Exists(Scene)) Prepare(); Directory.CreateDirectory("Builds"); var r = BuildPipeline.BuildPlayer(new[] { Scene }, "Builds/Namoos-iOS", BuildTarget.iOS, BuildOptions.None); Debug.Log("Namoos: Xcode project " + r.summary.result + ", errors " + r.summary.totalErrors); }
-
         // Real heights of the hunting grounds from the open Terrain Tiles on AWS (Mapzen, sources: SRTM, GMTED and others). About 6 km of real land for each map. Needs the internet once.
         [MenuItem("Namoos/7 - Import real ground heights")]
         public static void RealGround()
@@ -99,7 +95,7 @@ Sky("day", 0x2B62A6, 0x7FB0D8, 0xDCDCD2, 0xFFE7C0, 0, .45f); Sky("sunset", 0x355
         }
         static void Player()
         {
-            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.4.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.backgroundColor = new Color(.02f, .015f, .03f); NoStatistics(); KeepPost();
+            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "1.0.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.backgroundColor = new Color(.02f, .015f, .03f); NoStatistics(); KeepPost();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.ghaithaljonidi.namoos"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.ghaithaljonidi.namoos"); PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.All;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = false; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = true; PlayerSettings.allowedAutorotateToLandscapeRight = true;
             SerializedObject so = new SerializedObject(GraphicsSettings.GetGraphicsSettings()); Set(so, "m_FogStripping", 1); foreach (string k in new[] { "m_FogKeepLinear", "m_FogKeepExp", "m_FogKeepExp2" }) SetB(so, k, true); so.ApplyModifiedPropertiesWithoutUndo();

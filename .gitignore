@@ -14,3 +14,5 @@ UserSettings/
 *.keystore
 *.jks
 /Shots/
+
+__pycache__/

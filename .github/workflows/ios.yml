@@ -89,7 +89,7 @@ jobs:
         run: |
           cd ios
           if grep -q "^ *pod '" Podfile 2>/dev/null; then pod install --repo-update; else rm -f Podfile; fi  # Google's package comes through Swift packages
-          ls -d *.xcodeproj *.xcworkspace 2>/dev/null
+          ls -d *.xcodeproj *.xcworkspace 2>/dev/null || true
 
       - name: Archive (unsigned)
         run: |

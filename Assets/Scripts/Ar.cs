@@ -33,7 +33,7 @@ namespace Namoos
             {
                 int b = e - 1;
                 if (Latin(s[b])) { while (b > 0 && (Latin(s[b - 1]) || b > 1 && ".,:/+-@".IndexOf(s[b - 1]) >= 0 && Latin(s[b - 2]))) b--; o.Append(s, b, e - b); }
-                else { char c = s[b]; o.Append(c == '(' ? ')' : c == ')' ? '(' : c); }
+                else { char c = s[b]; o.Append(c == '(' ? ')' : c == ')' ? '(' : c == '«' ? '»' : c == '»' ? '«' : c); }
                 e = b;
             }
             return o.ToString();

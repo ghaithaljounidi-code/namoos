@@ -56,10 +56,10 @@ namespace Namoos
             RectTransform r = Box("Map", p, a, pos, new Vector2(size, size)); Pic(r, Disc, Color.white, true); r.gameObject.AddComponent<Mask>().showMaskGraphic = true; ground = Box("Land", r, new Vector2(.5f, .5f), Vector2.zero, new Vector2(World.Half * 2 * scale, World.Half * 2 * scale)); Pic(ground, land, Color.white, false); RectTransform e = Box("Edge", p, a, pos, new Vector2(size + 14, size + 14)); e.anchoredPosition = pos + new Vector2(a.x < .5f ? -7 : 7, a.y < .5f ? -7 : 7); Pic(e, RingArt, new Color(.17f, .10f, .20f, 1), false); return r;
         }
         /// Name, value and a bar, from right to left.
-        public static void Bar(Transform p, Vector2 a, Vector2 pos, float w, string name, float v, Color c)
+        public static void Bar(Transform p, Vector2 a, Vector2 pos, float w, string name, float v, Color c, string show = null)
         {
             RectTransform b = Box("Bar", p, a, pos, new Vector2(w, 62)); Label(b, new Vector2(1, .5f), Vector2.zero, new Vector2(150, 60), 40, name, Cream, TextAnchor.MiddleRight); Image back = Panel("Back", b, new Vector2(0, .5f), new Vector2(90, 0), new Vector2(w - 260, 28), new Color(0, 0, 0, .35f)); back.raycastTarget = false;
-            float k = Mathf.Clamp01(v / 100) * (w - 260); if (k > 28) { Image f = Panel("Fill", back.transform, new Vector2(1, .5f), Vector2.zero, new Vector2(k, 28), c); f.raycastTarget = false; } Label(b, new Vector2(0, .5f), Vector2.zero, new Vector2(80, 60), 38, Mathf.RoundToInt(v).ToString(), Color.white, TextAnchor.MiddleLeft);
+            float k = Mathf.Clamp01(v / 100) * (w - 260); if (k > 28) { Image f = Panel("Fill", back.transform, new Vector2(1, .5f), Vector2.zero, new Vector2(k, 28), c); f.raycastTarget = false; } Label(b, new Vector2(0, .5f), Vector2.zero, new Vector2(80, 60), 38, show ?? Mathf.RoundToInt(v).ToString(), Color.white, TextAnchor.MiddleLeft);
         }
         /// Three medals: filled ones are won.
         public static void Medals(Transform p, Vector2 a, Vector2 pos, int n, float size) { for (int i = 0; i < 3; i++) { Image o = Pic(Box("Medal", p, a, pos + new Vector2((i - 1) * size * 1.2f, 0), new Vector2(size, size)), Disc, i < n ? Gold : new Color(1, 1, 1, .16f), false); if (i < n) Pic(Box("In", o.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(size * .72f, size * .72f)), RingArt, new Color(1, .95f, .7f), false); } }

@@ -4,7 +4,7 @@
 - `screenshots/` صور حقيقية من اللعبة 2622x1206 (آيفون). `screenshots/google/` نفسها 2412x1206 لأن Google Play لا يقبل أعرض من 2:1.
 - الصور تُؤخذ من `Namoos > 9 - Pictures for the stores` (تعمل وUnity بالخلفية) ثم `python3 tools/store/join.py Shots/Store out`.
 - `icon/google-banner-1024x500.png` صورة العرض، من `tools/store/banner.py`.
-- الفئة العمرية المعتمدة في Google Play: 13 وفوق.
+- العمر المطلوب: من 4 سنوات (قرار غيث، بدل 13+). التفاصيل وشروط العائلات في `answers.md`.
 - باقي: لقطة مقناص أقوى فيها الطريدة، وتجربة على جوال حقيقي.
 
 ## الأيقونة (اختارها غيث 2026-12-30)

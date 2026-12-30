@@ -90,7 +90,7 @@ Sky("day", 0x2B62A6, 0x7FB0D8, 0xDCDCD2, 0xFFE7C0, 0, .45f); Sky("sunset", 0x355
         static void Set(SerializedObject so, string n, int v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.intValue = v; }
         static void SetF(SerializedObject so, string n, float v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.floatValue = v; }
         static void SetB(SerializedObject so, string n, bool v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.boolValue = v; }
-        // The game sends no statistics.
+        // Unity itself sends no statistics (Google's advertisements have their own rules).
         static void NoStatistics() { SerializedObject o = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); SetB(o, "submitAnalytics", false); o.ApplyModifiedPropertiesWithoutUndo(); }
         // Glow and colours are switched on from code, so Unity must not strip them from the phone build.
         static void KeepPost()

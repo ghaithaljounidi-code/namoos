@@ -10,14 +10,14 @@ namespace Namoos
     /// coins 0 is the full version: bought once, kept for ever.
     public class Pack { public string id, name, note; public int coins; }
 
-    /// Real purchases straight from the App Store with no other library, so the game collects nothing. Prices always come from Apple.
+    /// Real purchases straight from the App Store with no other library. Prices always come from Apple.
     /// In the editor buying is a test and nothing is paid. Android waits for its own store code.
     public static class Pay
     {
         public const string Full = "namoos_full";
         public static readonly Pack[] Packs =
         {
-            new Pack { id = Full, name = "النسخة الكاملة", note = "كل المقانيص مفتوحة وعدّة الناموس الذهبية، مرة وحدة وللأبد" },
+            new Pack { id = Full, name = "النسخة الكاملة", note = "كل المقانيص مفتوحة وعدّة الناموس الذهبية وبدون إعلانات إجبارية، مرة وحدة وللأبد" },
             new Pack { id = "namoos_coins_500", name = "صرّة عملات", coins = 500, note = "تطوير لسيارتك" }, new Pack { id = "namoos_coins_2000", name = "كيس عملات", coins = 2000, note = "صقر جير أو جيب هيبة" }, new Pack { id = "namoos_coins_5000", name = "صندوق عملات", coins = 5000, note = "صقور وسيارات" }
         };
         /// Called when a purchase ends. An empty text means the player changed his mind.

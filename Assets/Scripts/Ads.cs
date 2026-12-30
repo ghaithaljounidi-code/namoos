@@ -1,0 +1,60 @@
+using System;
+using UnityEngine;
+#if NAMOOS_ADS
+using GoogleMobileAds.Api;
+using GoogleMobileAds.Common;
+#endif
+
+namespace Namoos
+{
+    /// Family-safe advertisements. Every request asks for general audience content (G) and for treatment as a child, so there is no personal targeting.
+    /// Never during a flight, a drive or on the first flights. The full version shows none that open by themselves.
+    /// NAMOOS_ADS is switched on by the editor when Google's package is installed.
+    public static class Ads
+    {
+        public const int Coins = 50, PerDay = 5; const float Gap = 180; static bool begun; static float last = -999; static int flights;
+        // Google's public test numbers. Ghaith's own numbers replace them before publishing (PROMPT.md).
+#if UNITY_IOS
+        public const string Reward = "ca-app-pub-3940256099942544/1712485313", Between = "ca-app-pub-3940256099942544/4411468910";
+#else
+        public const string Reward = "ca-app-pub-3940256099942544/5224354917", Between = "ca-app-pub-3940256099942544/1033173712";
+#endif
+        static string Today { get { return "ads_" + DateTime.Now.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture); } }
+        public static int LeftToday { get { return Mathf.Max(0, PerDay - PlayerPrefs.GetInt(Today, 0)); } }
+        /// The player asked for free coins and watched to the end.
+        public static void Free(Action<string> done) { if (LeftToday == 0) { done("خلصت إعلانات اليوم، ارجع بكرة"); return; } Watch(ok => { if (ok) { PlayerPrefs.SetInt(Today, PlayerPrefs.GetInt(Today, 0) + 1); Save.B.coins += Coins; Save.Write(); } done(ok ? "وصلتك " + Coins + " عملة" : "ما اكتمل الإعلان"); }); }
+        /// After a flight, on the way out. Calls "then" at once when no advertisement is due.
+        public static void Break(Action then) { flights++; if (Save.B.full || Save.B.flights < 4 || flights % 3 != 0 || Time.realtimeSinceStartup - last < Gap) { then(); return; } Interrupt(then); }
+        static void Quiet(bool on) { AudioListener.pause = on; if (on) last = Time.realtimeSinceStartup; }
+
+#if NAMOOS_ADS
+        static RewardedAd reward; static InterstitialAd between;
+        public static void Reset() { begun = false; reward = null; between = null; last = -999; flights = 0; }
+        public static bool Ready { get { return reward != null && reward.CanShowAd(); } }
+        public static void Begin()
+        {
+            if (begun) return; begun = true; MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.G, AgeRestrictedTreatment = AgeRestrictedTreatment.Child });
+            MobileAds.Initialize(s => Main(() => { if (s == null) { Debug.LogWarning("Namoos: advertisements did not start."); return; } LoadReward(); LoadBetween(); }));
+        }
+        static void Main(Action a) { MobileAdsEventExecutor.ExecuteInUpdate(a); }
+        static void LoadReward() { RewardedAd.Load(Reward, new AdRequest(), (ad, e) => Main(() => { reward = e == null ? ad : null; })); }
+        static void LoadBetween() { InterstitialAd.Load(Between, new AdRequest(), (ad, e) => Main(() => { between = e == null ? ad : null; })); }
+        public static void Watch(Action<bool> done)
+        {
+            if (!Ready) { done(false); LoadReward(); return; } bool won = false, ended = false; RewardedAd ad = reward; reward = null; Action end = () => { if (ended) return; ended = true; Quiet(false); ad.Destroy(); LoadReward(); done(won); };
+            ad.OnAdFullScreenContentClosed += () => Main(end); ad.OnAdFullScreenContentFailed += e => Main(end); Quiet(true); ad.Show(r => won = true);
+        }
+        static void Interrupt(Action then)
+        {
+            if (between == null || !between.CanShowAd()) { then(); LoadBetween(); return; } bool ended = false; InterstitialAd ad = between; between = null; Action end = () => { if (ended) return; ended = true; Quiet(false); ad.Destroy(); LoadBetween(); then(); };
+            ad.OnAdFullScreenContentClosed += () => Main(end); ad.OnAdFullScreenContentFailed += e => Main(end); Quiet(true); ad.Show();
+        }
+#else
+        public static void Reset() { begun = false; last = -999; flights = 0; }
+        public static bool Ready { get { return false; } }
+        public static void Begin() { begun = true; }
+        public static void Watch(Action<bool> done) { done(false); }
+        static void Interrupt(Action then) { then(); }
+#endif
+    }
+}

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Namoos
 {
@@ -80,15 +81,15 @@ namespace Namoos
 
         void Finish()
         {
-            over = true; hud.gameObject.SetActive(false); if (Bot && NoSave) { Place = mode == Mode.Race ? Rank(me) : 0; return; } bool egg = Save.B.hasEgg && Save.B.eggLeft == 1; int level = Save.Mine.Level, open = Save.B.open; Transform root, b; Vector2 top = new Vector2(.5f, 1); Color sand = Ui.Sand;
+            over = true; hud.gameObject.SetActive(false); if (Bot && NoSave) { Place = mode == Mode.Race ? Rank(me) : 0; return; } bool egg = Save.B.hasEgg && Save.B.eggLeft == 1; int level = Save.Mine.Level, open = Save.B.open; Transform root, b; Vector2 top = new Vector2(.5f, 1); Color sand = Ui.Sand; int won; bool extra = Ads.Ready; float tall = extra ? 660 : 520;
             if (mode == Mode.Race)
             {
-                Place = Rank(me); int coins = Save.Raced(System.Array.IndexOf(Data.Courses, C), Place, me.done, me.hit); if (Place < 2) Sfx.Win(); else Sfx.Cry(); string[] t = { "الناموس لك!", "المركز الثاني", "المركز الثالث", "المركز الرابع" };
-                b = Ui.Dialog(t[Place], 520, out root); Ui.Medals(b, top, new Vector2(0, -170), 3 - Place, 110); Ui.Label(b, top, new Vector2(0, -300), new Vector2(1000, 70), 54, "الوقت " + Ui.Clock(me.done) + "     الحلقات " + me.hit + "/" + W.Gates.Count, Color.white); Ui.Label(b, top, new Vector2(0, -372), new Vector2(1000, 80), 62, "ربحت " + coins + " عملة", sand);
+                Place = Rank(me); int coins = won = Save.Raced(System.Array.IndexOf(Data.Courses, C), Place, me.done, me.hit); if (Place < 2) Sfx.Win(); else Sfx.Cry(); string[] t = { "الناموس لك!", "المركز الثاني", "المركز الثالث", "المركز الرابع" };
+                b = Ui.Dialog(t[Place], tall, out root); Ui.Medals(b, top, new Vector2(0, -170), 3 - Place, 110); Ui.Label(b, top, new Vector2(0, -300), new Vector2(1000, 70), 54, "الوقت " + Ui.Clock(me.done) + "     الحلقات " + me.hit + "/" + W.Gates.Count, Color.white); Ui.Label(b, top, new Vector2(0, -372), new Vector2(1000, 80), 62, "ربحت " + coins + " عملة", sand);
             }
-            else { int coins = Save.Lured(caught); if (caught > 2) Sfx.Win(); b = Ui.Dialog("انتهى التلواح", 520, out root); Ui.Label(b, top, new Vector2(0, -190), new Vector2(1000, 100), 82, "الصيد " + caught, Color.white); Ui.Label(b, top, new Vector2(0, -300), new Vector2(1000, 70), 54, "الثقة " + Save.Mine.trust + "/100     أفضل رقم " + Save.B.lureBest, Color.white); Ui.Label(b, top, new Vector2(0, -372), new Vector2(1000, 80), 62, "ربحت " + coins + " عملة", sand); }
+            else { int coins = won = Save.Lured(caught); if (caught > 2) Sfx.Win(); b = Ui.Dialog("انتهى التلواح", tall, out root); Ui.Label(b, top, new Vector2(0, -190), new Vector2(1000, 100), 82, "الصيد " + caught, Color.white); Ui.Label(b, top, new Vector2(0, -300), new Vector2(1000, 70), 54, "الثقة " + Save.Mine.trust + "/100     أفضل رقم " + Save.B.lureBest, Color.white); Ui.Label(b, top, new Vector2(0, -372), new Vector2(1000, 80), 62, "ربحت " + coins + " عملة", sand); }
             panel = root; string note = Save.Mine.Level > level ? Save.Mine.name + " وصل مستوى " + Save.Mine.Level + "!" : Save.B.open > open ? "انفتحت " + Data.Courses[Save.B.open - 1].name + "!" : egg ? "البيضة جاهزة تفقس!" : mode == Mode.Race && Place > 1 ? "درّب صقرك بالتلواح وارجع أقوى" : ""; Ui.Label(b, top, new Vector2(0, -452), new Vector2(1080, 70), 48, note, new Color(1, .78f, .36f));
-            int i = Mathf.Max(0, System.Array.IndexOf(Data.Courses, C)); Vector2 low = new Vector2(.5f, 0); Ui.Btn(b, low, new Vector2(250, 40), new Vector2(460, 120), "مرة ثانية", 60, Ui.Gold, Ui.Ink, () => App.Go(mode, i)); Ui.Btn(b, low, new Vector2(-250, 40), new Vector2(460, 120), App.FromVillage ? "رجوع" : "القائمة", 60, Ui.Faint, Color.white, () => { if (App.FromVillage) App.Go(Mode.Roam); else App.Go(Mode.Menu, 0, mode == Mode.Race ? "races" : "home"); });
+            int i = Mathf.Max(0, System.Array.IndexOf(Data.Courses, C)); Vector2 low = new Vector2(.5f, 0); Ui.Btn(b, low, new Vector2(250, 40), new Vector2(460, 120), "مرة ثانية", 60, Ui.Gold, Ui.Ink, () => Ads.Break(() => App.Go(mode, i))); if (extra && won > 0) { Button twice = null; twice = Ui.Btn(b, low, new Vector2(0, 184), new Vector2(960, 104), "شاهد إعلان وضاعف الجائزة: +" + won, 48, Ui.Green, Color.white, () => { twice.gameObject.SetActive(false); Ads.Watch(ok => { if (!ok) return; Save.B.coins += won; Save.Write(); Sfx.Win(); if (b != null) Ui.Label(b, low, new Vector2(0, 184), new Vector2(960, 104), 52, "مبروك، وصلتك " + won + " عملة زيادة", sand); }); }); } Ui.Btn(b, low, new Vector2(-250, 40), new Vector2(460, 120), App.FromVillage ? "رجوع" : "القائمة", 60, Ui.Faint, Color.white, () => Ads.Break(() => { if (App.FromVillage) App.Go(Mode.Roam); else App.Go(Mode.Menu, 0, mode == Mode.Race ? "races" : "home"); }));
         }
         public static bool NoSave;
         void Pause()

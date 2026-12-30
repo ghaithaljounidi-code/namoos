@@ -82,7 +82,7 @@ namespace Namoos
         Vector3 Normal(float x, float z) { const float e = Cell; return new Vector3(Sand(x - e, z) - Sand(x + e, z), 2 * e, Sand(x, z - e) - Sand(x, z + e)).normalized; }
         Color Paint(float x, float z)
         {
-            float y = Sand(x, z), up = Normal(x, z).y, n = Noise(x / 34, z / 34, 91); Color k = Kit.Mix(C.sandLow, C.sandHigh, Mathf.Clamp01(y / Mathf.Max(8, C.dunes) * .85f + n * .28f));
+            float y = Sand(x, z), up = Normal(x, z).y, n = Noise(x / 34, z / 34, 91); Color k = Kit.Mix(C.sandLow, C.sandHigh, Mathf.Clamp01(y / Mathf.Max(8, C.dunes) * .85f + n * .28f)); k = Kit.Mix(k, Data.Hex(0xC9B08C), .34f); // real sand is paler than paint
             if (C.grit > 0) { float g = Smooth(.40f, .72f, Noise(x / 21, z / 21, C.seed + 41) * .6f + Noise(x / 9, z / 9, C.seed + 42) * .4f); k = Kit.Mix(k, Kit.Mix(C.rock, C.sandLow, .35f), g * C.grit * .62f); }
             if (C.peaks > 0) k = Kit.Mix(k, Kit.Mix(C.rock, C.sandHigh, n * .35f), Smooth(.90f, .72f, up));
             if (C.mesa > 0) { float rock = Smooth(.93f, .80f, up); Color layer = ((int)(y / 5.5f)) % 2 == 0 ? C.rock : Kit.Mix(C.rock, C.sandHigh, .38f); k = Kit.Mix(k, layer, rock); if (y > C.mesa * .5f && up > .93f) k = Kit.Mix(k, C.rock, .35f); }
@@ -106,7 +106,7 @@ namespace Namoos
         {
             const int P = 6; int size = (N - 1) / P; for (int b = 0; b < P; b++) for (int a = 0; a < P; a++) { int x0 = a * size, z0 = b * size; new Piece(this, x0, z0, size).Make(root); }
             // the desert goes on under the haze
-            Color far = C.sea > 0 ? Data.Hex(0x1F6E86) : Kit.Mix(C.sandLow, C.sandHigh, .4f); new Kit().Sheet(2, 2, (x, z) => new Vector3(x * 8000 - 4000, C.sea > 0 ? 0 : -.35f, z * 8000 - 4000), (x, z) => far).Make("Far", root, C.sea > 0 ? null : Kit.Ground, false);
+            Color far = C.sea > 0 ? Data.Hex(0x1F6E86) : Kit.Mix(Kit.Mix(C.sandLow, C.sandHigh, .4f), Data.Hex(0xC9B08C), .34f); new Kit().Sheet(2, 2, (x, z) => new Vector3(x * 8000 - 4000, C.sea > 0 ? 0 : -.35f, z * 8000 - 4000), (x, z) => far).Make("Far", root, C.sea > 0 ? null : Kit.Ground, false);
             if (ringOn == null) { ringOn = RingMesh(Data.Hex(0xFFC928), Data.Hex(0xFFF1B8), .62f); ringNext = RingMesh(Data.Hex(0xF4F0E6), Data.Hex(0xD9583A), .38f); ringOff = RingMesh(Data.Hex(0xB9AFA0), Data.Hex(0xB9AFA0), .2f); }
             foreach (Gate g in Gates) { g.go = Kit.Put(ringNext, "Gate", root, null, false); g.go.transform.localPosition = g.p; g.go.transform.localRotation = Quaternion.Euler(0, g.yaw, 0); g.mesh = g.go.GetComponent<MeshFilter>(); }
             Mesh air = AirMesh(); foreach (Vector3 a in Air3) { GameObject o = Kit.Put(air, "Air", root, Kit.Glow, false); o.transform.localPosition = a; spin.Add(o.transform); }

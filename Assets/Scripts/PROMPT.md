@@ -11,3 +11,6 @@
 
 ## 0.3.0
 `Real.cs` قارئ المجسمات والمواد، `Splash.cs` شاشة البداية، `Ads.cs` الإعلانات. `ManModel` و`CarModel` و`FalconModel` صارت مجسمات منحوتة. `Kit.Solid` و`Kit.Ground` بدل `Kit.Toon`.
+
+## 0.4.0
+`Props.cs`: `Land` يقرأ `nature`، و`Dress` يركّب المواد (Solid وLeaf وWall) ونسخة البعيد، و`House` و`Bird`. `Kit.Far` للتبديل بين القريب والبعيد. `Kit.Wall` ملمس الجص.

@@ -12,3 +12,7 @@
 `python3 man.py nk ../../Assets/Resources/Models/man.bytes /tmp`، و`python3 tex.py nk ../../Assets/Resources/Art`، و`python3 car.py ...car.bytes`، و`python3 falcon.py ...falcon.bytes`. المعاينة: `see_*.py`.
 
 صور الشخصيات تُصدَّر من ara3d مع `ARA3D_TELEMETRY=0`.
+
+## 0.4.0
+- `plants_tex.py` صورة السعف والأوراق (`plants.png`). `nature.py` النخيل والأشجار والصخور والجمل والطرائد والبيوت. مقاسات البيوت `HOUSES` لازم تطابق `Village.House`.
+- `far.py` يضيف النسخ الخفيفة `_far` للخيمة والبيوت والسيارات. **شغّله بعد أي إعادة بناء** لـ `tent.py` أو `nature.py` أو `car.py`، وإلا تختفي هذه الأشياء من بعيد.

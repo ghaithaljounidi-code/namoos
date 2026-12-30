@@ -13,7 +13,7 @@ namespace Namoos.EditorTools
         const string Scene = "Assets/Scenes/Namoos.unity", MatDir = "Assets/Resources/Mats/";
 
         // First opening: prepares everything alone.
-        static NamoosSetup() { EditorApplication.delayCall += () => { if ((!File.Exists(Scene) || !File.Exists(MatDir + "Sway.mat")) && !EditorApplication.isPlayingOrWillChangePlaymode) Prepare(); }; }
+        static NamoosSetup() { EditorApplication.delayCall += () => { if ((!File.Exists(Scene) || !File.Exists(MatDir + "Leaf.mat")) && !EditorApplication.isPlayingOrWillChangePlaymode) Prepare(); }; }
 
         [MenuItem("Namoos/1 - Prepare project")]
         public static void Prepare() { Materials(); Quality(); MakeScene(); Player(); AssetDatabase.SaveAssets(); Debug.Log("Namoos: ready. Menu Namoos > 2 - Play."); }
@@ -69,7 +69,7 @@ namespace Namoos.EditorTools
         static void Materials()
         {
             Shader t = Shader.Find("Namoos/Real"); if (t == null || ShaderUtil.ShaderHasError(t)) { Debug.LogError("Namoos: the Real shader did not compile here."); if (t == null) return; }
-            Material solid = Make("Solid", t); solid.enableInstancing = true; Make("Cut", t).SetFloat("_Cutoff", .45f); Make("Sand", t).SetFloat("_Sand", 1); Make("Sway", t).SetFloat("_Sway", 1); Make("Flame", Shader.Find("Namoos/Flame")); AssetDatabase.DeleteAsset(MatDir + "Toon.mat"); AssetDatabase.DeleteAsset("Assets/Shaders/NamoosToon.shader");
+            Material solid = Make("Solid", t); solid.enableInstancing = true; Make("Cut", t).SetFloat("_Cutoff", .45f); Make("Sand", t).SetFloat("_Sand", 1); Make("Sway", t).SetFloat("_Sway", 1); Make("Wall", t).SetFloat("_Wall", 1); Material leaf = Make("Leaf", t); leaf.SetFloat("_Cutoff", .42f); leaf.SetFloat("_Leaf", 1); leaf.SetFloat("_Sway", .6f); Make("Flame", Shader.Find("Namoos/Flame")); AssetDatabase.DeleteAsset(MatDir + "Toon.mat"); AssetDatabase.DeleteAsset("Assets/Shaders/NamoosToon.shader");
             Material m = Make("Glow", Shader.Find("Universal Render Pipeline/Particles/Unlit")); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_Cull", 0); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent; m.SetColor("_BaseColor", Color.white);
 Sky("day", 0x2B62A6, 0x7FB0D8, 0xDCDCD2, 0xFFE7C0, 0, .45f); Sky("sunset", 0x35568C, 0xB59A9C, 0xF0B27C, 0xFFA04E, 0, .8f); Sky("night", 0x050915, 0x0E1730, 0x26304C, 0x8FA6D8, 1, .22f); Sky("winter", 0x5D86B4, 0xA9C1D6, 0xDDE2E6, 0xFFF1DA, 0, .9f); Sky("haze", 0x8E9A98, 0xC4B894, 0xDCC8A0, 0xFFE0A8, 0, .25f);
         }
@@ -84,7 +84,7 @@ Sky("day", 0x2B62A6, 0x7FB0D8, 0xDCDCD2, 0xFFE7C0, 0, .45f); Sky("sunset", 0x355
             foreach (string n in new[] { "Mobile", "PC" })
             {
                 RenderPipelineAsset a = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/Settings/" + n + "_RPAsset.asset"); if (a == null) continue; SerializedObject o = new SerializedObject(a); bool pc = n == "PC";
-                SetF(o, "m_ShadowDistance", pc ? 130 : 90); Set(o, "m_ShadowCascadeCount", 2); SetF(o, "m_Cascade2Split", .22f); Set(o, "m_MainLightShadowmapResolution", 2048); SetB(o, "m_SoftShadowsSupported", true); Set(o, "m_MSAA", pc ? 4 : 2); SetF(o, "m_RenderScale", 1); o.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(a);
+                SetF(o, "m_ShadowDistance", pc ? 130 : 55); Set(o, "m_ShadowCascadeCount", pc ? 2 : 1); SetF(o, "m_Cascade2Split", .22f); Set(o, "m_MainLightShadowmapResolution", 2048); SetB(o, "m_SoftShadowsSupported", true); Set(o, "m_MSAA", pc ? 4 : 2); SetF(o, "m_RenderScale", 1); o.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(a);
             }
         }
         static void Set(SerializedObject so, string n, int v) { SerializedProperty p = so.FindProperty(n); if (p != null) p.intValue = v; }
@@ -99,7 +99,7 @@ Sky("day", 0x2B62A6, 0x7FB0D8, 0xDCDCD2, 0xFFE7C0, 0, .45f); Sky("sunset", 0x355
         }
         static void Player()
         {
-            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.3.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.backgroundColor = new Color(.02f, .015f, .03f); NoStatistics(); KeepPost();
+            PlayerSettings.companyName = "Ghaith Aljonidi"; PlayerSettings.productName = "Namoos"; PlayerSettings.bundleVersion = "0.4.0"; PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.backgroundColor = new Color(.02f, .015f, .03f); NoStatistics(); KeepPost();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.ghaithaljonidi.namoos"); PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.ghaithaljonidi.namoos"); PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.All;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = false; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = true; PlayerSettings.allowedAutorotateToLandscapeRight = true;
             SerializedObject so = new SerializedObject(GraphicsSettings.GetGraphicsSettings()); Set(so, "m_FogStripping", 1); foreach (string k in new[] { "m_FogKeepLinear", "m_FogKeepExp", "m_FogKeepExp2" }) SetB(so, k, true); so.ApplyModifiedPropertiesWithoutUndo();

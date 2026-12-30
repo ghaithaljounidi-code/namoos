@@ -86,11 +86,14 @@ namespace Namoos
         public GameObject Make(string name, Transform parent, Material mat = null, bool shadow = true) { return Put(Mesh(name), name, parent, mat, shadow); }
 
         // ---- shared things -------------------------------------------------------------------------------------------
-        static Material solid, ground, glow; public static void Reset() { solid = ground = glow = null; }
+        static Material solid, ground, wall, glow; public static void Reset() { solid = ground = wall = glow = null; }
         /// Solid material, the sand, and the see-through one for wind, trails and shadows. Made by the menu Namoos > 1.
         public static Material Solid { get { if (solid == null) solid = Resources.Load<Material>("Mats/Solid"); return solid; } }
+        public static Material Wall { get { if (wall == null) wall = Resources.Load<Material>("Mats/Wall"); return wall; } }
         public static Material Ground { get { if (ground == null) ground = Resources.Load<Material>("Mats/Sand"); return ground; } }
         public static Material Glow { get { if (glow == null) glow = Resources.Load<Material>("Mats/Glow"); return glow; } }
+        /// Shows a light copy when the thing is smaller than this share of the screen height.
+        public static void Far(MeshRenderer near, Mesh light, float share) { MeshRenderer f = Put(light, "Far", near.transform).GetComponent<MeshRenderer>(); f.sharedMaterials = near.sharedMaterials; LODGroup l = near.gameObject.AddComponent<LODGroup>(); l.SetLODs(new[] { new LOD(share, new Renderer[] { near }), new LOD(.004f, new Renderer[] { f }) }); l.RecalculateBounds(); }
         public static GameObject Put(Mesh m, string name, Transform parent, Material mat = null, bool shadow = true)
         {
             GameObject g = new GameObject(name); g.transform.SetParent(parent, false); g.AddComponent<MeshFilter>().sharedMesh = m; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat == null ? Solid : mat; r.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; return g;

@@ -1,0 +1,45 @@
+{
+ "ar": {
+  "name": "ناموس: سباق الصقور",
+  "subtitle": "صقور وسباقات وتطعيس بالبر",
+  "promo": "سباقات صقور فوق الكثبان، وقرية مفتوحة، وسيارات بر تطورها بنفسك.",
+  "keywords": "صقر,صقور,مقناص,قنص,شاهين,حر,طيران,بر,صحراء,شاص,تطعيس,سيارات,بدو,خليج,قطر,نشمي,صيد,لعبة",
+  "description": "الناموس للي يوصل أول. اختر صقرك، دربه، وسابق فيه فوق الكثبان والجبال والقلاع.\n\nسباقات الصقور\n- 5 مسارات: كثبان سيلين، روضة النخيل، جبال طويق، قلعة الزبارة، وخور العديد بالليل.\n- رفرف واحفظ لياقة صقرك، وانقض بالوقت الصح.\n- تلواح تدرب فيه صقرك وتزيد ثقته.\n\nالديرة والمقناص\n- قرية مفتوحة تمشي فيها، وتركب سيارتك، وتطلق صقرك من إيدك.\n- 7 مقانيص مستوحاة من أماكن يسافر لها الصقارين، من الربع الخالي لبتباك دالا.\n- حمام وقطا وحبارى إكثار، تُرقّم وتُطلق.\n\nصقورك\n- 4 أنواع: وكري وحر وشاهين وجير.\n- من فرخ لقرناس، 10 مستويات.\n- تهجين بصفات وألوان من الأبوين.\n\nسيارتك ولبسك\n- 3 سيارات بر بتصميمنا، تطورها وتغيّر شكلها.\n- 5 لفّات غترة و4 أقمشة، ونشمي بشماغه.\n\nتلعب بدون حساب، وتقدمك محفوظ على جهازك. اللعبة مجانية وفيها إعلانات عائلية.\n\nعلى الآيفون مشتريات اختيارية: نسخة كاملة تُشترى مرة واحدة، وعملات.\n\nسياسة الخصوصية: https://namoos-support.digtialsolutionqa.cloud/privacy.html\nشروط الاستخدام: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+ },
+ "en": {
+  "name": "Namoos: Falcon Racing",
+  "subtitle": "Fly, race and roam the desert",
+  "promo": "Falcon races over the dunes, an open village, and desert trucks to tune.",
+  "keywords": "falconry,bird,flying,race,dunes,offroad,4x4,arabian,gulf,hunting,simulator,open world,eagle,pickup",
+  "description": "The namoos goes to whoever arrives first. Choose your falcon, train it, and race over dunes, mountains and forts.\n\nFALCON RACING\n- 5 courses: Sealine dunes, a palm oasis, the Tuwaiq cliffs, Zubara fort, and Khor Al Adaid at night.\n- Flap, save your stamina, and dive at the right moment.\n- Lure training that builds your falcon's trust.\n\nVILLAGE AND FALCONRY\n- An open village: walk, drive your truck, and release the falcon from your hand.\n- 7 falconry grounds inspired by places falconers travel to, from the Empty Quarter to Betpak-Dala.\n- Pigeons, sandgrouse and farm-raised houbara that are ringed and released.\n\nYOUR FALCONS\n- 4 kinds: lanner-type wakri, saker, peregrine and gyrfalcon.\n- 10 levels, from fledgling to adult.\n- Breeding, with traits and colours from both parents.\n\nYOUR TRUCK AND CLOTHES\n- 3 desert vehicles of our own design to tune and restyle.\n- 5 ways to wear the ghutra and 4 fabrics.\n\nNo account needed; progress stays on your device. Free to play, with family-friendly ads. The game is in Arabic.\n\nOptional purchases: a one-time full version, and coins.\n\nPrivacy Policy: https://namoos-support.digtialsolutionqa.cloud/privacy.html\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+ },
+ "age": {
+  "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+  "contests": "NONE",
+  "gamblingSimulated": "NONE",
+  "gunsOrOtherWeapons": "NONE",
+  "horrorOrFearThemes": "NONE",
+  "matureOrSuggestiveThemes": "NONE",
+  "medicalOrTreatmentInformation": "NONE",
+  "profanityOrCrudeHumor": "NONE",
+  "sexualContentGraphicAndNudity": "NONE",
+  "sexualContentOrNudity": "NONE",
+  "violenceRealistic": "NONE",
+  "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+  "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD",
+  "gambling": false,
+  "lootBox": false,
+  "unrestrictedWebAccess": false,
+  "userGeneratedContent": false,
+  "messagingAndChat": false,
+  "advertising": true,
+  "ageAssurance": false,
+  "healthOrWellnessTopics": false,
+  "datingAndRelationships": false,
+  "sharedLocation": false,
+  "socialMedia": false,
+  "socialMediaAgeRestricted": false,
+  "parentalControls": false
+ },
+ "review_notes": "No account is needed. The game is in Arabic. Tap the large gold button to enter the village, walk to the truck and tap the action button to drive. \"أطلق الصقر\" releases the falcon. \"سباق\" on the first page opens the races.\nThe shop is the gold \"شراء\" button next to the coins. A multiplication question for a parent appears before every purchase. \"استرجاع المشتريات\" restores the full version.\nAds: Google AdMob, rating G, child-directed treatment on every request, no tracking and no IDFA. No device permissions are requested."
+}

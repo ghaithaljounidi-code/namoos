@@ -1,0 +1,31 @@
+# صفحة المتجر في App Store Connect (نصوص، صور، ربط البناء). لا يرسل للمراجعة.
+name: Namoos store listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, fill, shots, iapshots, build, terms, testers]
+        default: check
+      number:
+        description: "رقم البناء (لوضع build فقط)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          MODE: ${{ inputs.mode }}
+          NUMBER: ${{ inputs.number }}
+        run: python3 tools/store/page.py "$MODE" "$NUMBER"

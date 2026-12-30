@@ -3,7 +3,7 @@
 #   mode=key    يصنع مفتاح التشفير على الخادم ويطبع الجزء العام فقط
 #   mode=build  يبني بلا توقيع للفحص
 #   mode=upload يبني ويوقّع ويرفع إلى TestFlight (لا يرسل للمراجعة)
-# الأسرار: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+# الأسرار: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
 name: Namoos iOS
 
 on:
@@ -45,7 +45,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 120
     env:
-      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      TEAM: 86U547SZPV  # not a secret, also in ProjectSettings
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
     steps:
@@ -53,7 +53,9 @@ jobs:
         if: inputs.mode == 'upload'
         env:
           P8: ${{ secrets.ASC_KEY_P8 }}
+          GIVEN: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          [ "$GIVEN" = "$TEAM" ] && echo "team secret matches" || echo "team secret is different, length ${#GIVEN}"
           for v in TEAM KEY_ID ISSUER P8; do
             if [ -z "${!v}" ]; then echo "::error::Missing secret for $v"; exit 1; fi
           done

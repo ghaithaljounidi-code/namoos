@@ -34,7 +34,7 @@ namespace Namoos
         public float Agility { get { return agility * Grow + trust * .10f; } }
     }
     [Serializable]
-    public class Bag { public int version = 1, coins = 150, current, open = 1, eggLeft, flights; public bool hasEgg, taught, mute, invert, noAssist; public string gift = "", gear = "sand", owned = ",sand,"; public Falcon egg = new Falcon(); public List<Falcon> falcons = new List<Falcon>(); public float[] best = new float[8]; public int[] stars = new int[8]; public int lureBest, quest, questDone; public string ride = "shadid", rides = ",shadid,"; public List<Tune> tunes = new List<Tune>(); public string trips = ",deira,syria,"; public int wrap, cloth, robe, face; public bool noAgal, full; public int[] caught = new int[3]; }
+    public class Bag { public int version = 1, coins = 150, current, open = 1, eggLeft, flights; public bool hasEgg, taught, mute, invert, noAssist, noBuzz, met; public string gift = "", gear = "sand", owned = ",sand,"; public Falcon egg = new Falcon(); public List<Falcon> falcons = new List<Falcon>(); public float[] best = new float[8]; public int[] stars = new int[8]; public int lureBest, quest, questDone; public string ride = "shadid", rides = ",shadid,"; public List<Tune> tunes = new List<Tune>(); public string trips = ",deira,syria,"; public int wrap, cloth, robe, face; public bool noAgal, full; public int[] caught = new int[3]; }
 
     public static class Data
     {
@@ -81,7 +81,7 @@ namespace Namoos
         public static readonly Color[] Paints = { Hex(0xF4EFE3), Hex(0xCFB083), Hex(0x7A1433), Hex(0x2C5D73), Hex(0x3C4B34), Hex(0x24242A), Hex(0xB8BCC0), Hex(0xC2281E), Hex(0xE8A91C), Hex(0x8FB3C4), Hex(0x7C5A3A), Hex(0x5B6B4A) };
         public static readonly Quest[] Quests =
         {
-            new Quest { text = "امشِ لسيارتك واركبها", on = "car", need = 1, coins = 30 }, new Quest { text = "طعّس على الكثبان", on = "drive", need = 700, coins = 40 }, new Quest { text = "انزل وأطلق صقرك من إيدك", on = "release", need = 1, coins = 30 }, new Quest { text = "المقناص: صيد 3 طيور", on = "catch", need = 3, coins = 80 },
+            new Quest { text = "امشِ لسيارتك واركبها", on = "car", need = 1, coins = 30 }, new Quest { text = "طعّس على الكثبان", on = "drive", need = 350, coins = 40 }, new Quest { text = "انزل وأطلق صقرك من إيدك", on = "release", need = 1, coins = 30 }, new Quest { text = "المقناص: صيد 3 طيور", on = "catch", need = 3, coins = 80 }, new Quest { text = "رجّع صقرك لإيدك", on = "back", need = 1, coins = 40 },
             new Quest { text = "زور سوق الصقور", on = "market", need = 1, coins = 40 }, new Quest { text = "طوّر سيارتك بالكراج", on = "tune", need = 1, coins = 60 }, new Quest { text = "سافر لمقناص خارج الديرة", on = "travel", need = 1, coins = 60 }, new Quest { text = "احصل على الناموس بأي سباق", on = "win", need = 1, coins = 100 }, new Quest { text = "المقناص: صيد 5 طيور", on = "catch", need = 5, coins = 60 }
         };
         public static Ride RideOf(string id) { foreach (Ride r in Rides) if (r.id == id) return r; return Rides[0]; }

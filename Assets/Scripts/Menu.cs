@@ -21,7 +21,7 @@ namespace Namoos
         void Go(string p)
         {
             page = p; sure = false; if (ui != null) { ui.gameObject.SetActive(false); Destroy(ui.gameObject); } ui = Ui.Screen("Menu"); at = Mathf.Clamp(at, 0, Save.B.falcons.Count - 1); if (p == "falcons") at = Save.B.current;
-            switch (p) { case "races": Races(); break; case "falcons": Falcons(); break; case "breed": Mating(); break; case "market": Market(); break; case "gear": Gears(); break; case "garage": Garage(); break; case "hunt": Hunt(); break; case "dress": Dress(); break; case "shop": Shop(); break; case "settings": Settings(); break; default: Home(); break; } Perched();
+            switch (p) { case "races": Races(); break; case "falcons": Falcons(); break; case "breed": Mating(); break; case "market": Market(); break; case "gear": Gears(); break; case "garage": Garage(); break; case "hunt": Hunt(); break; case "dress": Dress(); break; case "shop": Shop(); break; case "settings": Settings(); break; case "how": How(); break; default: Home(); break; } Perched();
         }
         Falcon Shown { get { return page == "falcons" ? Save.B.falcons[at] : Save.Mine; } }
         void Perched()
@@ -46,7 +46,7 @@ namespace Namoos
 
         void Home()
         {
-            Coins(); Ui.Label(ui, Top, new Vector2(0, -m.w + 26), new Vector2(900, 220), 210, "ناموس", new Color(1, .84f, .38f), TextAnchor.MiddleCenter, true); Ui.Btn(ui, TR, new Vector2(-m.z, -m.w), new Vector2(250, 92), "الإعدادات", 46, Ui.Night, Color.white, () => Go("settings"));
+            Coins(); Ui.Label(ui, Top, new Vector2(0, -m.w + 26), new Vector2(900, 220), 210, "ناموس", new Color(1, .84f, .38f), TextAnchor.MiddleCenter, true); Ui.Btn(ui, TR, new Vector2(-m.z, -m.w), new Vector2(250, 92), "الإعدادات", 46, Ui.Night, Color.white, () => Go("settings")); Ui.Btn(ui, TR, new Vector2(-m.z - 268, -m.w), new Vector2(250, 92), "كيف ألعب", 46, Ui.Maroon, Color.white, () => Go("how"));
             Falcon f = Save.Mine; Image c = Ui.Panel("Card", ui, BL, new Vector2(m.x, m.y), new Vector2(560, 520), Ui.Night); c.raycastTarget = false; Card(c.transform, f, 560);
             float w = 268, y = m.y; Vector2 wide = new Vector2(w * 2 + 20, 104);
             for (int i = 0; i < 6; i++) { string g = new[] { "falcons", "breed", "market", "gear", "garage", "dress" }[i]; Ui.Btn(ui, BR, new Vector2(-m.z - i % 2 * (w + 20), y + 236 - i / 2 * 118), new Vector2(w, 104), new[] { "صقوري", "التهجين", "السوق", "العدّة", "الكراج", "لبسي" }[i], 54, Ui.Night, Color.white, () => Go(g)); }
@@ -175,10 +175,21 @@ namespace Namoos
         {
             int a = rnd.Next(6, 10), b = rnd.Next(6, 10), right = rnd.Next(3); Transform root; Transform d = Ui.Dialog("سؤال لولي الأمر", 330, out root); Ui.Label(d, Mid, new Vector2(0, 40), new Vector2(1000, 90), 64, "كم ناتج " + a + " ضرب " + b + "؟", Color.white); for (int i = 0; i < 3; i++) { bool ok = i == right; int v = a * b + (ok ? 0 : (i - right) * 7); Ui.Btn(d, new Vector2(.5f, 0), new Vector2((i - 1) * 300, 40), new Vector2(270, 112), v.ToString(), 60, Ui.Gold, Ui.Ink, () => { Destroy(root.gameObject); if (ok) yes(); }); } Ui.Btn(d, TL, new Vector2(24, -24), new Vector2(170, 76), "إلغاء", 40, Ui.Faint, Color.white, () => Destroy(root.gameObject));
         }
+        /// How to play and how to win, with the player's own progress.
+        void How()
+        {
+            Head("كيف ألعب"); float w = Mathf.Min(900, (Ui.Wide - m.x - m.z - 40) / 2); Image r = Ui.Panel("Win", ui, Mid, new Vector2(w / 2 + 20, -60), new Vector2(w, 800), Ui.Night), l = Ui.Panel("Keys", ui, Mid, new Vector2(-w / 2 - 20, -60), new Vector2(w, 800), Ui.Night); r.raycastTarget = l.raycastTarget = false; Bag b = Save.B; Transform p = r.transform, k = l.transform;
+            Ui.Label(p, Top, new Vector2(0, -18), new Vector2(w - 40, 80), 62, "طريقك للناموس", Ui.Sand); int trips = 0, won = 0, all = Data.Grounds.Length - 1; for (int i = 1; i <= all; i++) if (Save.Been(Data.Grounds[i].id)) trips++; for (int i = 0; i < Data.Courses.Length; i++) if (b.stars[i] >= 3) won++; int tasks = Mathf.Min(b.quest, Data.Quests.Length - 1), of = Data.Quests.Length - 1, level = Mathf.Min(10, Save.Mine.Level);
+            string[] t = { "1. نفّذ المهام واصطد، واجمع عملات", "2. درّب صقرك وارفع مستواه", "3. افتح مقانيص جديدة وطوّر سيارتك", "4. اكسب المركز الأول بالسباقات" }, u = { "المهام", "المستوى", "المقانيص", "السباقات" }; int[] have = { tasks, level, trips, won }, need = { of, 10, all, Data.Courses.Length };
+            for (int i = 0; i < 4; i++) { float y = -118 - i * 144; Ui.Label(p, TR, new Vector2(-34, y), new Vector2(w - 60, 56), 40, t[i], Color.white, TextAnchor.MiddleRight); Ui.Bar(p, Top, new Vector2(0, y - 60), w - 80, u[i] + " " + have[i] + "/" + need[i], 100f * have[i] / need[i], have[i] >= need[i] ? Ui.Green : Ui.Gold); }
+            Ui.Label(p, new Vector2(.5f, 0), new Vector2(0, 20), new Vector2(w - 40, 70), 44, won >= Data.Courses.Length ? "مبروك، أنت صاحب الناموس!" : "اكسب السباقات الخمسة وصير صاحب الناموس", new Color(1, .84f, .38f));
+            Ui.Label(k, Top, new Vector2(0, -18), new Vector2(w - 40, 80), 62, "الصيد والتحكم", Ui.Sand); string[] s = { "المشي والقيادة: اسحب بإبهامك اليسار", "وقّف السيارة وانزل، وبعدها «أطلق الصقر»", "امشِ مع السهم لحد ما تشوف دائرة على الطير", "«رفرف» للسرعة، وبتخفف من لياقة الصقر", "صارت الدائرة خضرا؟ اضغط «انقضاض»", "«ارجع لإيدي» بترجّع الصقر لعندك", "العملات بتشتري صقور وسيارات ومقانيص" };
+            for (int i = 0; i < s.Length; i++) Ui.Label(k, TR, new Vector2(-34, -118 - i * 80), new Vector2(w - 60, 70), 40, s[i], i == 4 ? new Color(.45f, 1, .55f) : Color.white, TextAnchor.MiddleRight); Ui.Btn(k, new Vector2(.5f, 0), new Vector2(0, 20), new Vector2(w - 80, 90), "ابدأ اللعب", 54, Ui.Gold, Ui.Ink, () => { App.FromVillage = true; App.Go(Mode.Roam); });
+        }
         void Settings()
         {
-            Head("الإعدادات"); Bag b = Save.B; Image p = Ui.Panel("Box", ui, Mid, new Vector2(0, -30), new Vector2(1120, 600), Ui.Night); p.raycastTarget = false; Switch(p.transform, 0, "الصوت", !b.mute, () => { b.mute = !b.mute; AudioListener.volume = b.mute ? 0 : 1; }); Switch(p.transform, 1, "المساعدة نحو الحلقات", !b.noAssist, () => b.noAssist = !b.noAssist); Switch(p.transform, 2, "عكس فوق وتحت", b.invert, () => b.invert = !b.invert);
-            Ui.Label(p.transform, new Vector2(.5f, 0), new Vector2(0, 40), new Vector2(1040, 100), 34, "الأماكن مستوحاة من بيئة الخليج\nتقدمك محفوظ على جهازك فقط. الإعلانات من Google، عائلية وغير مخصصة لك", Ui.Cream);
+            Head("الإعدادات"); Bag b = Save.B; Image p = Ui.Panel("Box", ui, Mid, new Vector2(0, -20), new Vector2(1120, 716), Ui.Night); p.raycastTarget = false; Switch(p.transform, 0, "الصوت", !b.mute, () => { b.mute = !b.mute; AudioListener.volume = b.mute ? 0 : 1; }); Switch(p.transform, 1, "المساعدة نحو الحلقات", !b.noAssist, () => b.noAssist = !b.noAssist); Switch(p.transform, 2, "عكس فوق وتحت", b.invert, () => b.invert = !b.invert); Switch(p.transform, 3, "الاهتزاز", !b.noBuzz, () => { b.noBuzz = !b.noBuzz; Buzz.Strong(); });
+            Ui.Label(p.transform, new Vector2(.5f, 0), new Vector2(0, 22), new Vector2(1040, 100), 34, "الأماكن مستوحاة من بيئة الخليج\nتقدمك محفوظ على جهازك فقط. الإعلانات من Google، عائلية وغير مخصصة لك", Ui.Cream);
             Ui.Btn(ui, new Vector2(.5f, 0), new Vector2(0, m.y), new Vector2(520, 84), "سياسة الخصوصية", 42, Ui.Night, Color.white, () => Application.OpenURL(App.Privacy));
         }
         void Switch(Transform p, int i, string t, bool on, Action flip) { float y = -44 - i * 134; Ui.Label(p, TR, new Vector2(-50, y), new Vector2(760, 104), 56, t, Color.white, TextAnchor.MiddleRight); Ui.Btn(p, TL, new Vector2(50, y), new Vector2(230, 100), on ? "شغال" : "مطفي", 48, on ? Ui.Green : Ui.Faint, Color.white, () => { flip(); Save.Write(); Go("settings"); }); }

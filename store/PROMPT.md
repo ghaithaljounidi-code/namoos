@@ -12,3 +12,5 @@
 - `Assets/Icon/icon-1024.png` للعبة وApp Store (بدون شفافية)، `store/icon/google-512.png` لـ Google Play، `store/site/icon.jpg` لصفحة الدعم.
 - المصدر: `store/icon/falcon_top.jpg` و`falcon_bottom.jpg`. إعادة الإنشاء: `python3 tools/store/icon.py store/icon/falcon_top.jpg store/icon/falcon_bottom.jpg Assets/Resources/Fonts/NamoosUI.ttf Assets/Icon/icon-1024.png`
 - الاسم داخل دائرة أندرويد فما بينقص.
+
+- `review-reply.md` (2026-12-31): Apple طلبت معلومات (2.1 Information Needed) على 1.0.0 بناء 7. النص حُفظ في Review Notes. الباقي: فيديو من آيفون حقيقي يصوّره غيث، ثم الرد على Apple بنفس النص مع الفيديو، ثم إعادة الإرسال.

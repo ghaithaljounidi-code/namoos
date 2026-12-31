@@ -1,7 +1,7 @@
 Thank you. The requested information is below. The screen recording (physical iPhone, latest iOS) is attached to our reply in App Store Connect.
 
 1. SCREEN RECORDING
-It starts from launching the app and shows the village, driving, releasing the falcon, hunting, the shop, an In-App Purchase and Restore Purchases. The app has no account registration, login or deletion, and no user-generated content.
+It starts from launching the app and shows a complete race, the village, releasing the falcon, driving the truck, the shop, an In-App Purchase, the settings and the outfit screen. The app has no account registration, login or deletion, and no user-generated content.
 
 2. PURPOSE AND AUDIENCE
 Namoos is a falconry racing and exploration game in Arabic. Falconry is a living Gulf tradition (on UNESCO's Intangible Heritage list), and there are few Arabic games about it. Players train and breed falcons, race them, drive in an open desert village and visit falconry grounds. It offers casual entertainment with familiar culture, language and setting. Audience: Arabic speakers, mainly in the Gulf, aged 9 and up.

@@ -12,7 +12,7 @@ namespace Namoos
     /// NAMOOS_ADS is switched on by the editor when Google's package is installed.
     public static class Ads
     {
-        public const int Coins = 50, PerDay = 5; const float Gap = 180; static bool begun; static float last = -999; static int flights;
+        public const int Coins = 50, PerDay = 10; const float Gap = 90; static bool begun; static float last = -999; static int flights;
         // Unity and development builds use Google's public test numbers: pressing our own real advertisements can close the AdMob account.
 #if UNITY_IOS && (UNITY_EDITOR || DEVELOPMENT_BUILD)
         public const string Reward = "ca-app-pub-3940256099942544/1712485313", Between = "ca-app-pub-3940256099942544/4411468910";
@@ -28,7 +28,7 @@ namespace Namoos
         /// The player asked for free coins and watched to the end.
         public static void Free(Action<string> done) { if (LeftToday == 0) { done("خلصت إعلانات اليوم، ارجع بكرة"); return; } Watch(ok => { if (ok) { PlayerPrefs.SetInt(Today, PlayerPrefs.GetInt(Today, 0) + 1); Save.B.coins += Coins; Save.Write(); } done(ok ? "وصلتك " + Coins + " عملة" : "ما اكتمل الإعلان"); }); }
         /// After a flight, on the way out. Calls "then" at once when no advertisement is due.
-        public static void Break(Action then) { flights++; if (Save.B.full || Save.B.flights < 4 || flights % 3 != 0 || Time.realtimeSinceStartup - last < Gap) { then(); return; } Interrupt(then); }
+        public static void Break(Action then) { flights++; if (Save.B.full || Save.B.flights < 2 || flights % 2 != 0 || Time.realtimeSinceStartup - last < Gap) { then(); return; } Interrupt(then); }
         static void Quiet(bool on) { AudioListener.pause = on; if (on) last = Time.realtimeSinceStartup; }
 
 #if NAMOOS_ADS

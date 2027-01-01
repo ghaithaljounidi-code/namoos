@@ -22,6 +22,8 @@ namespace Namoos
         {
             page = p; sure = false; if (ui != null) { ui.gameObject.SetActive(false); Destroy(ui.gameObject); } ui = Ui.Screen("Menu"); at = Mathf.Clamp(at, 0, Save.B.falcons.Count - 1); if (p == "falcons") at = Save.B.current;
             switch (p) { case "races": Races(); break; case "falcons": Falcons(); break; case "breed": Mating(); break; case "market": Market(); break; case "gear": Gears(); break; case "garage": Garage(); break; case "hunt": Hunt(); break; case "dress": Dress(); break; case "shop": Shop(); break; case "settings": Settings(); break; case "how": How(); break; default: Home(); break; } Perched();
+            // the home page keeps 560 units for the falcon card on the left and 556 for the buttons on the right
+            Ads.Banner(p == "home", (Mathf.Min(Ui.Wide / 2 - (m.x + 576), Ui.Wide / 2 - (m.z + 572))) * Screen.height / 1080f);
         }
         Falcon Shown { get { return page == "falcons" ? Save.B.falcons[at] : Save.Mine; } }
         void Perched()

@@ -15,13 +15,13 @@ namespace Namoos
         public const int Coins = 50, PerDay = 10; const float Gap = 90; static bool begun; static float last = -999; static int flights;
         // Unity and development builds use Google's public test numbers: pressing our own real advertisements can close the AdMob account.
 #if UNITY_IOS && (UNITY_EDITOR || DEVELOPMENT_BUILD)
-        public const string Reward = "ca-app-pub-3940256099942544/1712485313", Between = "ca-app-pub-3940256099942544/4411468910";
+        public const string Reward = "ca-app-pub-3940256099942544/1712485313", Between = "ca-app-pub-3940256099942544/4411468910", Strip = "ca-app-pub-3940256099942544/2934735716";
 #elif UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_STANDALONE
-        public const string Reward = "ca-app-pub-3940256099942544/5224354917", Between = "ca-app-pub-3940256099942544/1033173712";
+        public const string Reward = "ca-app-pub-3940256099942544/5224354917", Between = "ca-app-pub-3940256099942544/1033173712", Strip = "ca-app-pub-3940256099942544/6300978111";
 #elif UNITY_IOS
-        public const string Reward = "ca-app-pub-9282932024603879/1175773146", Between = "ca-app-pub-9282932024603879/1223874605";
+        public const string Reward = "ca-app-pub-9282932024603879/1175773146", Between = "ca-app-pub-9282932024603879/1223874605", Strip = "";
 #else
-        public const string Reward = "ca-app-pub-9282932024603879/7048771720", Between = "ca-app-pub-9282932024603879/5735690053";
+        public const string Reward = "ca-app-pub-9282932024603879/7048771720", Between = "ca-app-pub-9282932024603879/5735690053", Strip = "ca-app-pub-9282932024603879/8799609737";
 #endif
         static string Today { get { return "ads_" + DateTime.Now.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture); } }
         public static int LeftToday { get { return Mathf.Max(0, PerDay - PlayerPrefs.GetInt(Today, 0)); } }
@@ -32,13 +32,21 @@ namespace Namoos
         static void Quiet(bool on) { AudioListener.pause = on; if (on) last = Time.realtimeSinceStartup; }
 
 #if NAMOOS_ADS
-        static RewardedAd reward; static InterstitialAd between;
-        public static void Reset() { begun = false; reward = null; between = null; last = -999; flights = 0; }
+        static RewardedAd reward; static InterstitialAd between; static BannerView strip;
+        public static void Reset() { begun = false; reward = null; between = null; strip = null; last = -999; flights = 0; }
         public static bool Ready { get { return reward != null && reward.CanShowAd(); } }
         public static void Begin()
         {
             if (begun) return; begun = true; MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.G, AgeRestrictedTreatment = AgeRestrictedTreatment.Child });
             MobileAds.Initialize(s => Main(() => { if (s == null) { Debug.LogWarning("Namoos: advertisements did not start."); return; } LoadReward(); LoadBetween(); }));
+        }
+        /// A small banner at the bottom, between the two side columns of the home page only. "half" is the free width on each side of the middle,
+        /// in pixels: on a screen too narrow for it nothing is shown, so it never covers a button.
+        public static void Banner(bool show, float half = 0)
+        {
+            if (!show || Save.B.full || Strip.Length == 0 || half < 160 * MobileAds.Utils.GetDeviceScale()) { if (strip != null) strip.Hide(); return; }
+            if (strip != null) { strip.Show(); return; }
+            strip = new BannerView(Strip, AdSize.Banner, AdPosition.Bottom); strip.LoadAd(new AdRequest());
         }
         static void Main(Action a) { MobileAdsEventExecutor.ExecuteInUpdate(a); }
         static void LoadReward() { RewardedAd.Load(Reward, new AdRequest(), (ad, e) => Main(() => { reward = e == null ? ad : null; })); }
@@ -58,6 +66,7 @@ namespace Namoos
         public static bool Ready { get { return false; } }
         public static void Begin() { begun = true; }
         public static void Watch(Action<bool> done) { done(false); }
+        public static void Banner(bool show, float half = 0) { }
         static void Interrupt(Action then) { then(); }
 #endif
     }

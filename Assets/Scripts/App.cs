@@ -23,6 +23,6 @@ namespace Namoos
             Application.targetFrameRate = 60; Pay.Begin(); Ads.Begin(); Screen.sleepTimeout = SleepTimeout.NeverSleep; AudioListener.volume = Save.Mute ? 0 : 1;
             if (Now == Mode.Menu && !Splash.Seen) gameObject.AddComponent<Splash>().Begin(); else if (Now == Mode.Menu) gameObject.AddComponent<Menu>().Begin(Page); else if (Now == Mode.Roam) gameObject.AddComponent<Roam>().Begin(); else gameObject.AddComponent<Fly>().Begin(Data.Courses[Course], Now);
         }
-        public static void Go(Mode m, int course = 0, string page = "home") { Now = m; Course = course; Page = page; Time.timeScale = 1; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
+        public static void Go(Mode m, int course = 0, string page = "home") { Ads.Banner(false); Now = m; Course = course; Page = page; Time.timeScale = 1; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
     }
 }
